@@ -1,0 +1,27 @@
+[project]
+name = "job-application-mcp"
+version = "0.1.0"
+description = "An MCP server for evidence-based CV and job-profile analysis."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "httpx>=0.27",
+    "mcp>=1.0,<2.0",
+    "pymupdf>=1.24",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+job-application-mcp = "job_application_mcp.server:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,49 @@
+# Copilot instructions
+
+## Project goal
+
+`job-application-mcp` is a Python MCP showcase for helping users improve a CV
+and LinkedIn profile against a public job description. Recommendations must
+remain grounded in information the user actually provided.
+
+## Architecture
+
+- Keep reusable parsing, modeling, and analysis logic in ordinary Python
+  modules.
+- Keep MCP server and tool definitions thin; tools should validate inputs,
+  call business logic, and return results.
+- The planned flow is CV PDF and LinkedIn profile input plus a public job
+  description, followed by comparison and evidence-based recommendations.
+- The first milestone only parses CV PDFs and exposes that capability through
+  MCP. Do not implement LinkedIn scraping, job analysis, or LLM recommendations
+  until requested.
+
+## Technology
+
+- Python 3.12+
+- Standard `venv` for the repository-local `.venv` environment
+- pip for installing the project and its dependencies into `.venv`
+- MCP Python SDK for the server and tools
+- PyMuPDF for PDF text extraction
+- `httpx` and BeautifulSoup for future public-webpage parsing
+- `pytest` for tests
+
+Avoid unnecessary dependencies and keep the MCP-specific code thin.
+
+## Privacy and factuality
+
+- Never fabricate experience, skills, qualifications, employers, technologies,
+  or achievements.
+- Treat CVs, LinkedIn data, and generated profile content as sensitive.
+- Keep `data/input/`, `data/processed/`, and `data/output/` out of Git.
+- Never add real personal data, credentials, or API keys to source, tests, or
+  fixtures.
+- Do not send personal profile data to external services unless a future,
+  explicit feature requires it and the user is informed.
+
+## Testing expectations
+
+- Add or update focused tests for behavior changes and run them with `pytest`.
+- Use synthetic data or mocks; never use a real person's CV or profile.
+- Test parsing and business logic independently of the MCP transport wherever
+  practical.
