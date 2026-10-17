@@ -14,9 +14,10 @@ remain grounded in information the user actually provided.
   call business logic, and return results.
 - The planned flow is CV PDF and LinkedIn profile input plus a public job
   description, followed by comparison and evidence-based recommendations.
-- The first milestone only parses CV PDFs and exposes that capability through
-  MCP. Do not implement LinkedIn scraping, job analysis, or LLM recommendations
-  until requested.
+- The current milestone parses CV PDFs, saves CV Markdown locally, and reads
+  public job URLs into local Markdown through MCP. Do not implement LinkedIn
+  scraping, profile comparison, job matching, or recommendations until
+  requested.
 
 ## Technology
 

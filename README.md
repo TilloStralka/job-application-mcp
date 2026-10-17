@@ -15,21 +15,21 @@ inventing a user's experience or qualifications.
 - `data/` is reserved for local input, processed, and output files and is
   excluded from Git.
 
-The planned tools include `parse_cv`, `read_webpage`,
-`extract_linkedin_profile`, `analyze_job`, `compare_profile`, and
-`generate_recommendations`. MCP-specific code should remain thin; reusable
-business logic belongs in Python modules.
+MCP-specific code should remain thin; reusable business logic belongs in
+Python modules. Profile comparison and recommendations are future work.
 
 ## Current status
 
-The first milestone implements just one vertical slice:
+The MCP server currently provides:
 
-> CV PDF → PyMuPDF text extraction → Markdown/structured result → MCP tool
+- `parse_cv`: extract a local CV PDF and return its text as Markdown.
+- `save_cv_markdown`: extract a local CV PDF and save it to
+  `data/input/cv.md`.
+- `read_job_url`: retrieve a public job posting and save its extracted content
+  and source metadata to `data/input/job_description.md`.
 
-The `parse_cv` tool reads the PDF path supplied by the caller and returns
-extracted text as Markdown. It does not save the extracted result. LinkedIn
-scraping, webpage/job-description analysis, profile comparison, and
-recommendation generation are not implemented yet.
+LinkedIn profile scraping, profile comparison, job matching, ATS analysis,
+recommendations, and automatic text editing are not implemented.
 
 ## Requirements
 
@@ -68,16 +68,31 @@ Start the stdio MCP server with:
 ```
 
 Configure an MCP client to launch that command from this project directory.
-The `parse_cv` tool accepts a local PDF path and returns Markdown text. MCP
-client setup details depend on the client and are intentionally not committed
-as machine-specific configuration.
+In Copilot, connect the MCP client to the stdio server and call:
+
+- `parse_cv` with the local PDF path to return its Markdown text.
+- `save_cv_markdown` with the local PDF path to write `data/input/cv.md`
+  without replacing the original PDF.
+- `read_job_url` with the public job posting URL to write
+  `data/input/job_description.md`. The file contains the source URL, page
+  title, retrieval timestamp, any reliably identified company and location,
+  and the extracted job content. Unknown fields are marked as unknown.
+
+Maintain the LinkedIn input manually in `data/input/linkedin_profile.md` using
+the included Headline, About, Berufserfahrung, Ausbildung, and Skills sections.
+
+The webpage parser uses the page's semantic main/article or job-content area.
+Pages that require JavaScript, block access, or expose no identifiable main
+content may not be extractable; the parser reports these cases rather than
+inventing missing details. It does not bypass access restrictions.
 
 ## Privacy model
 
 Files placed in `data/input/`, `data/processed/`, and `data/output/` are
-ignored by Git. PDF and DOCX files, environment files, virtual environments,
-and Python caches are also ignored. The current parser processes a PDF locally,
-returns extracted text through the MCP tool, and does not upload or persist it.
+ignored by Git, except for placeholder `.gitkeep` files. PDF and DOCX files,
+environment files, virtual environments, and Python caches are also ignored.
+CV parsing runs locally. Job postings are fetched from the supplied public URL;
+personal profile data is not sent with that request.
 Never add real CVs, LinkedIn data, credentials, or API keys to tests or
 fixtures.
 
