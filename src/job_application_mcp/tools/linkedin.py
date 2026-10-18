@@ -2,7 +2,8 @@
 
 from pathlib import Path
 
-from job_application_mcp.parsers.pdf import find_pdf_by_name, parse_linkedin_pdf
+from job_application_mcp.parsers.pdf import find_pdf_by_name
+from job_application_mcp.parsers.linkedin_pdf import parse_linkedin_pdf
 
 
 def save_linkedin_markdown(pdf_path: str | None = None) -> str:
@@ -19,5 +20,7 @@ def save_linkedin_markdown(pdf_path: str | None = None) -> str:
     return (
         f"LinkedIn-Markdown gespeichert: {output_path.as_posix()}\n"
         f"Seiten: {profile.page_count}; "
-        f"extrahierte Zeichen: {len(profile.text)}"
+        f"extrahierte Zeichen: {len(profile.text)}; "
+        f"erkannte Abschnitte: {', '.join(profile.sections) or 'keine'}; "
+        f"unklare Zuordnungen: {len(profile.uncertain_sections)}"
     )

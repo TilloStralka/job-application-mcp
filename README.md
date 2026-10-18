@@ -34,9 +34,20 @@ The MCP server currently provides:
   and source metadata to `data/input/job_description.md`.
 
 LinkedIn profile scraping, profile comparison, job matching, ATS analysis,
-recommendations, and automatic text editing are not implemented. The
-LinkedIn PDF tool only extracts text; it does not structure or validate
-profile sections.
+recommendations, and automatic text editing are not implemented. The LinkedIn
+PDF converter uses word coordinates to separate columns and organize
+recognizable profile headings. It preserves original wording, but does not
+reliably distinguish employer, title, and location fields. Recognized
+experience date lines are labeled; other station details remain grouped in
+their original wording and order for manual verification.
+
+The CV PDF converter also reads word coordinates and reconstructs text by
+column before organizing recognized German or English section headings in
+their observed order. Dates in experience and education sections identify
+neutral station groups; the converter does not guess employer, role, or
+location labels. Repeated marginal lines and page numbers are omitted.
+Unrecognized headings and any uncertain groupings should be reviewed
+manually; the converter does not perform OCR on scanned PDFs.
 
 ## Requirements
 
@@ -98,6 +109,9 @@ filename must contain `cv`, and the LinkedIn PDF's filename must contain
 auto-discovery tool requires exactly one matching PDF. The LinkedIn conversion
 overwrites `data/input/linkedin_profile.md`, so keep the source PDF as the
 original and re-run the tool when you want to regenerate the Markdown.
+The converter handles common English and German headings, groups experience
+content using page layout and date cues, and reports missing or uncertain
+sections. PDFs with different layouts may still need manual review.
 
 The webpage parser uses the page's semantic main/article or job-content area.
 Pages that require JavaScript, block access, or expose no identifiable main
