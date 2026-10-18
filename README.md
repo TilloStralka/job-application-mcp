@@ -24,12 +24,19 @@ The MCP server currently provides:
 
 - `parse_cv`: extract a local CV PDF and return its text as Markdown.
 - `save_cv_markdown`: extract a local CV PDF and save it to
-  `data/input/cv.md`.
+  `data/input/cv.md`. When called without a path, it finds the only PDF in
+  `data/input/` whose filename contains `cv`, case-insensitively.
+- `save_linkedin_markdown`: extract a local LinkedIn profile PDF and save it
+  to `data/input/linkedin_profile.md`. When called without a path, it finds
+  the only PDF in `data/input/` whose filename contains `linkedin`,
+  case-insensitively.
 - `read_job_url`: retrieve a public job posting and save its extracted content
   and source metadata to `data/input/job_description.md`.
 
 LinkedIn profile scraping, profile comparison, job matching, ATS analysis,
-recommendations, and automatic text editing are not implemented.
+recommendations, and automatic text editing are not implemented. The
+LinkedIn PDF tool only extracts text; it does not structure or validate
+profile sections.
 
 ## Requirements
 
@@ -70,16 +77,27 @@ Start the stdio MCP server with:
 Configure an MCP client to launch that command from this project directory.
 In Copilot, connect the MCP client to the stdio server and call:
 
-- `parse_cv` with the local PDF path to return its Markdown text.
-- `save_cv_markdown` with the local PDF path to write `data/input/cv.md`
-  without replacing the original PDF.
+- `parse_cv` with an optional local PDF path to return its Markdown text. If
+  omitted, it searches `data/input/` for a single PDF with `cv` in its
+  filename.
+- `save_cv_markdown` with an optional local PDF path to write
+  `data/input/cv.md` without replacing the original PDF. If omitted, the tool
+  searches `data/input/` for a single PDF with `cv` in its filename.
+- `save_linkedin_markdown` with an optional local PDF path to write
+  `data/input/linkedin_profile.md`. If omitted, it searches `data/input/` for
+  a single PDF with `linkedin` in its filename. This overwrites an existing
+  `linkedin_profile.md`.
 - `read_job_url` with the public job posting URL to write
   `data/input/job_description.md`. The file contains the source URL, page
   title, retrieval timestamp, any reliably identified company and location,
   and the extracted job content. Unknown fields are marked as unknown.
 
-Maintain the LinkedIn input manually in `data/input/linkedin_profile.md` using
-the included Headline, About, Berufserfahrung, Ausbildung, and Skills sections.
+Place the CV and LinkedIn profile as PDF files in `data/input/`. The CV PDF's
+filename must contain `cv`, and the LinkedIn PDF's filename must contain
+`linkedin`; matching ignores uppercase/lowercase differences. Each
+auto-discovery tool requires exactly one matching PDF. The LinkedIn conversion
+overwrites `data/input/linkedin_profile.md`, so keep the source PDF as the
+original and re-run the tool when you want to regenerate the Markdown.
 
 The webpage parser uses the page's semantic main/article or job-content area.
 Pages that require JavaScript, block access, or expose no identifiable main

@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pymupdf
 
-from job_application_mcp.parsers.pdf import parse_cv_pdf
+from job_application_mcp.parsers.pdf import parse_cv_pdf, parse_linkedin_pdf
 
 
 def test_parse_cv_pdf_extracts_and_formats_page_text(tmp_path, monkeypatch):
@@ -47,3 +47,23 @@ def test_parse_cv_pdf_handles_empty_pages(tmp_path, monkeypatch):
     assert result.page_count == 1
     assert result.text == ""
     assert result.markdown == "# CV\n"
+
+
+def test_parse_linkedin_pdf_extracts_and_formats_page_text(tmp_path, monkeypatch):
+    pdf_path = tmp_path / "synthetic-linkedin.pdf"
+    pdf_path.write_bytes(b"synthetic PDF placeholder")
+
+    page = MagicMock()
+    page.get_text.return_value = "  Synthetic profile\nSample headline  "
+    document = MagicMock()
+    document.__enter__.return_value = [page]
+    document.__exit__.return_value = None
+    monkeypatch.setattr(pymupdf, "open", MagicMock(return_value=document))
+
+    result = parse_linkedin_pdf(pdf_path)
+
+    assert result.page_count == 1
+    assert result.text == "Synthetic profile\nSample headline"
+    assert result.markdown == (
+        "# LinkedIn-Profil\n\nSynthetic profile\nSample headline"
+    )

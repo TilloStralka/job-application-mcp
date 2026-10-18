@@ -14,10 +14,10 @@ remain grounded in information the user actually provided.
   call business logic, and return results.
 - The planned flow is CV PDF and LinkedIn profile input plus a public job
   description, followed by comparison and evidence-based recommendations.
-- The current milestone parses CV PDFs, saves CV Markdown locally, and reads
-  public job URLs into local Markdown through MCP. Do not implement LinkedIn
-  scraping, profile comparison, job matching, or recommendations until
-  requested.
+- The current milestone parses CV and LinkedIn profile PDFs into local
+  Markdown, and reads public job URLs into local Markdown through MCP. This
+  is local PDF text extraction, not LinkedIn scraping. Do not implement
+  profile comparison, job matching, or recommendations until requested.
 
 ## Technology
 
