@@ -16,12 +16,19 @@ inventing a user's experience or qualifications.
   excluded from Git.
 
 MCP-specific code should remain thin; reusable business logic belongs in
-Python modules. Profile comparison and recommendations are future work.
+Python modules. GitHub Copilot performs the semantic comparison of the
+provided Markdown documents interactively. The MCP server does not perform
+LLM-based analysis or generate analysis reports.
 
 ## Current status
 
 The MCP server currently provides:
 
+- `check_analysis_inputs`: verify that `data/input/cv.md`,
+  `data/input/job_description.md`, and
+  `data/input/linkedin_profile.md` exist before Copilot performs semantic
+  analysis. This deterministic check does not read their contents, analyze
+  them, or create reports.
 - `parse_cv`: extract a local CV PDF and return its text as Markdown.
 - `save_cv_markdown`: extract a local CV PDF and save it to
   `data/input/cv.md`. When called without a path, it finds the only PDF in
@@ -33,9 +40,10 @@ The MCP server currently provides:
 - `read_job_url`: retrieve a public job posting and save its extracted content
   and source metadata to `data/input/job_description.md`.
 
-LinkedIn profile scraping, profile comparison, job matching, ATS analysis,
-recommendations, and automatic text editing are not implemented. The LinkedIn
-PDF converter uses word coordinates to separate columns and organize
+LinkedIn profile scraping, ATS analysis, recommendations, and automatic text
+editing are not implemented. Semantic profile/job analysis is performed
+interactively by Copilot, not by the MCP server. The LinkedIn PDF converter
+uses word coordinates to separate columns and organize
 recognizable profile headings. It preserves original wording, but does not
 reliably distinguish employer, title, and location fields. Recognized
 experience date lines are labeled; other station details remain grouped in
@@ -88,6 +96,11 @@ Start the stdio MCP server with:
 Configure an MCP client to launch that command from this project directory.
 In Copilot, connect the MCP client to the stdio server and call:
 
+- `check_analysis_inputs` to verify all three Markdown source files are
+  available. Then ask Copilot to read those documents, perform the semantic
+  analysis, and create `job_requirements.md`, `evidence_map.md`,
+  `gap_analysis.md`, and `job_fit_analysis.md` under
+  `data/processed/analysis/`. The MCP tool does not create these reports.
 - `parse_cv` with an optional local PDF path to return its Markdown text. If
   omitted, it searches `data/input/` for a single PDF with `cv` in its
   filename.
