@@ -36,6 +36,37 @@ def find_pdf_by_name(directory: Path, keyword: str) -> Path:
     return matches[0]
 
 
+def find_cv_pdfs(directory: Path) -> tuple[Path, ...]:
+    """Find the named main CV followed by other CV PDFs in stable order."""
+    if not directory.is_dir():
+        raise FileNotFoundError(
+            f"Der Ordner {directory.as_posix()} wurde nicht gefunden."
+        )
+
+    pdfs = sorted(
+        (
+            path
+            for path in directory.iterdir()
+            if path.is_file()
+            and path.suffix.casefold() == ".pdf"
+            and "cv" in path.stem.casefold()
+        ),
+        key=lambda path: (path.name.casefold(), path.name),
+    )
+    main_pdfs = [path for path in pdfs if path.stem.casefold() == "cv_main"]
+    if not main_pdfs:
+        raise FileNotFoundError(
+            f"Keine CV-Hauptdatei cv_main.pdf in {directory.as_posix()} gefunden."
+        )
+    if len(main_pdfs) > 1:
+        raise ValueError(
+            f"Mehrere Dateien entsprechen cv_main.pdf in {directory.as_posix()}."
+        )
+
+    main_pdf = main_pdfs[0]
+    return (main_pdf, *(path for path in pdfs if path != main_pdf))
+
+
 def parse_cv_pdf(pdf_path: Path) -> CVDocument:
     """Extract a CV PDF in reading order and organize recognized sections."""
     pages: list[tuple[float, float, list[tuple[float, ...]]]] = []

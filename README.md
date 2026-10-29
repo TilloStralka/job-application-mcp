@@ -29,10 +29,13 @@ The MCP server currently provides:
   `data/input/linkedin_profile.md` exist before Copilot performs semantic
   analysis. This deterministic check does not read their contents, analyze
   them, or create reports.
-- `parse_cv`: extract a local CV PDF and return its text as Markdown.
-- `save_cv_markdown`: extract a local CV PDF and save it to
-  `data/input/cv.md`. When called without a path, it finds the only PDF in
-  `data/input/` whose filename contains `cv`, case-insensitively.
+- `parse_cv`: extract the named main CV PDF and return its text as Markdown.
+  When no path is provided, it selects `cv_main.pdf`, case-insensitively.
+- `save_cv_markdown`: when called without a path, convert `cv_main.pdf` to
+  `data/input/cv_main.md` and every other PDF whose filename contains `cv`
+  to `data/input/cv_1.md`, `cv_2.md`, and so on. Other CVs are ordered by
+  filename, case-insensitively. Passing an explicit path preserves the
+  previous single-file behavior and writes `data/input/cv.md`.
 - `save_linkedin_markdown`: extract a local LinkedIn profile PDF and save it
   to `data/input/linkedin_profile.md`. When called without a path, it finds
   the only PDF in `data/input/` whose filename contains `linkedin`,
@@ -102,11 +105,10 @@ In Copilot, connect the MCP client to the stdio server and call:
   `gap_analysis.md`, and `job_fit_analysis.md` under
   `data/processed/analysis/`. The MCP tool does not create these reports.
 - `parse_cv` with an optional local PDF path to return its Markdown text. If
-  omitted, it searches `data/input/` for a single PDF with `cv` in its
-  filename.
-- `save_cv_markdown` with an optional local PDF path to write
-  `data/input/cv.md` without replacing the original PDF. If omitted, the tool
-  searches `data/input/` for a single PDF with `cv` in its filename.
+  omitted, it reads `data/input/cv_main.pdf`.
+- `save_cv_markdown` with no path to convert `cv_main.pdf` and all other CV
+  PDFs in `data/input/` to `cv_main.md`, `cv_1.md`, `cv_2.md`, and so on. An
+  explicit PDF path retains the single-file `data/input/cv.md` behavior.
 - `save_linkedin_markdown` with an optional local PDF path to write
   `data/input/linkedin_profile.md`. If omitted, it searches `data/input/` for
   a single PDF with `linkedin` in its filename. This overwrites an existing
@@ -116,12 +118,13 @@ In Copilot, connect the MCP client to the stdio server and call:
   title, retrieval timestamp, any reliably identified company and location,
   and the extracted job content. Unknown fields are marked as unknown.
 
-Place the CV and LinkedIn profile as PDF files in `data/input/`. The CV PDF's
-filename must contain `cv`, and the LinkedIn PDF's filename must contain
-`linkedin`; matching ignores uppercase/lowercase differences. Each
-auto-discovery tool requires exactly one matching PDF. The LinkedIn conversion
-overwrites `data/input/linkedin_profile.md`, so keep the source PDF as the
-original and re-run the tool when you want to regenerate the Markdown.
+Place the CV and LinkedIn profile as PDF files in `data/input/`. Name the main
+CV PDF `cv_main.pdf` (matching ignores case). Other CV PDFs must contain `cv`
+in their filename and are converted to numbered Markdown files. The LinkedIn
+PDF's filename must contain `linkedin`; matching ignores case and requires
+exactly one matching PDF. The LinkedIn conversion overwrites
+`data/input/linkedin_profile.md`, so keep the source PDF as the original and
+re-run the tool when you want to regenerate the Markdown.
 The converter handles common English and German headings, groups experience
 content using page layout and date cues, and reports missing or uncertain
 sections. PDFs with different layouts may still need manual review.
