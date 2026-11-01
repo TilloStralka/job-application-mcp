@@ -19,7 +19,8 @@ def test_convert_markdown_places_sections_in_columns_and_escapes_text():
 Contact [GitHub](https://example.test/a_b).
 
 ## Core Skills
-- **Data & tools:** Python_3, 100% tested
+### Data Engineering
+- Python_3 | 3 years
 
 ## Professional Profile
 An *analyst* with $100 experience and a # focus.
@@ -40,13 +41,16 @@ An *analyst* with $100 experience and a # focus.
     assert r"\CVContact{Contact" in result
     assert r"\CVSection{Core Skills}" in result
     assert r"\CVSection{Professional Profile}" in result
-    assert r"\textbf{Data \& tools:}" in result
-    assert r"Python\_3, 100\% tested" in result
+    assert r"\CVSkillCategory{Data Engineering}" in result
+    assert r"\begin{CVSkillTable}" in result
+    assert r"\CVSkillRow{Python\_3}{3 years}" in result
     assert r"\textit{analyst}" in result
     assert r"\$100" in result
     assert r"\# focus" in result
     assert r"CO\textsubscript{2}" in build_cv.escape_latex("CO₂")
     assert r"\CVEntry{Example Role}" in result
+    assert r"\CVDate{2020–Present}" in result
+    assert r"\item " not in result.split(r"\CVSection{Professional Profile}")[0]
     assert "{{" not in result
 
 
@@ -59,6 +63,22 @@ def test_convert_markdown_rejects_misplaced_heading():
         assert "Unsupported or misplaced" in str(error)
     else:
         raise AssertionError("Expected unsupported heading to fail")
+
+
+def test_core_skills_require_an_explicit_experience_value():
+    source = """# Name
+
+## Core Skills
+### Data Engineering
+- Python
+"""
+
+    try:
+        build_cv._parse_markdown(source)
+    except build_cv.BuildError as error:
+        assert "Skill | Experience" in str(error)
+    else:
+        raise AssertionError("Expected a missing experience value to fail")
 
 
 def test_missing_latex_package_diagnostic_names_manual_install_command(
@@ -100,6 +120,10 @@ def test_convert_actual_cv_source(tmp_path):
 
     assert r"\CVSection{Professional Profile}" in result
     assert r"\CVSection{Core Skills}" in result
+    assert r"\CVSection{Core Skills (continued)}" in result
+    assert r"\CVSkillRow{ETL development}{5 years}" in result
+    assert r"\CVSkillRow{Azure SQL Database}{3 years}" in result
+    assert "Experience durations above are self-reported" not in source
     assert r"\CVSection{Professional Experience}" in result
     assert r"\CVSection{Professional Experience (continued)}" in result
     assert "{{" not in result

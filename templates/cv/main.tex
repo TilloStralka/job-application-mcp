@@ -4,30 +4,18 @@
 \begin{document}
 \CVName{{{CV_TITLE}}}
 
-\noindent
-\begin{minipage}[t]{0.31\textwidth}
-\vspace{0pt}
-\CVColumnStart
-{{CONTACT_CONTENT}}
-{{SIDEBAR_PAGE_ONE}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.66\textwidth}
-\vspace{0pt}
-\CVMainStart
-{{MAIN_PAGE_ONE}}
-\end{minipage}
+\CVPageLayout[\dimexpr\textheight-40pt\relax]{%
+  {{CONTACT_CONTENT}}
+  {{SIDEBAR_PAGE_ONE}}
+}{%
+  {{MAIN_PAGE_ONE}}
+}
 
 \newpage
 
-\noindent
-\begin{minipage}[t]{0.31\textwidth}
-\vspace{0pt}
-\CVColumnStart
-{{SIDEBAR_PAGE_TWO}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.66\textwidth}
-\vspace{0pt}
-\CVMainStart
-{{MAIN_PAGE_TWO}}
-\end{minipage}
+\CVPageLayout{%
+  {{SIDEBAR_PAGE_TWO}}
+}{%
+  {{MAIN_PAGE_TWO}}
+}
 \end{document}

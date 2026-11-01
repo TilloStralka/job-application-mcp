@@ -6,25 +6,28 @@
 \RequirePackage{xcolor}
 \RequirePackage{microtype}
 \RequirePackage{hyperref}
+\RequirePackage{array}
 
 \geometry{
   a4paper,
-  top=1.35cm,
-  bottom=1.35cm,
-  left=1.45cm,
-  right=1.45cm,
-  columnsep=0.72cm
+  top=1.15cm,
+  bottom=1.15cm,
+  left=1.35cm,
+  right=1.35cm
 }
 \setmainfont{Arial}
 \definecolor{CVAccent}{HTML}{176B70}
 \definecolor{CVText}{HTML}{263238}
 \definecolor{CVMuted}{HTML}{58666B}
 \definecolor{CVRule}{HTML}{C8D9D9}
+\definecolor{CVSidebar}{HTML}{EDF3F2}
+\definecolor{CVSidebarRule}{HTML}{C5D6D3}
 
 \color{CVText}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{3em}
+\setlength{\fboxsep}{5pt}
 
 \hypersetup{
   colorlinks=true,
@@ -38,33 +41,86 @@
 \renewcommand{\labelitemi}{\textcolor{CVAccent}{\textbullet}}
 
 \newcommand{\CVName}[1]{%
-  {\color{CVAccent}\fontsize{23}{26}\selectfont\bfseries #1\par}
-  \vspace{5pt}
+  {\color{CVAccent}\fontsize{23}{27}\selectfont\bfseries #1\par}
+  \vspace{4pt}
   {\color{CVRule}\hrule height 1pt}
-  \vspace{7pt}
+  \vspace{6pt}
 }
-\newcommand{\CVColumnStart}{\small}
-\newcommand{\CVMainStart}{\small}
+\newcommand{\CVColumnStart}{\fontsize{8.8}{10.6}\selectfont}
+\newcommand{\CVMainStart}{\fontsize{10.5}{13}\selectfont}
 \newcommand{\CVSection}[1]{%
-  \par\vspace{7pt}
-  {\color{CVAccent}\bfseries\large #1\par}
-  \vspace{1.5pt}{\color{CVRule}\hrule height 0.5pt}
+  \par\vspace{6pt}
+  {\color{CVAccent}\bfseries\fontsize{12}{14}\selectfont #1\par}
+  \vspace{2pt}{\color{CVRule}\hrule height 0.5pt}
   \vspace{4pt}
 }
 \newcommand{\CVContact}[1]{%
-  {\color{CVMuted}\footnotesize #1\par}
+  {\color{CVMuted}\fontsize{8}{9.5}\selectfont #1\par}
   \vspace{5pt}
 }
 \newcommand{\CVEntry}[1]{%
-  \vspace{3pt}{\color{CVText}\bfseries #1\par}
+  \par\vspace{7pt}{\color{CVText}\bfseries #1\par}
   \vspace{1pt}
 }
+\newcommand{\CVDate}[1]{%
+  {\color{CVMuted}\bfseries #1\par}
+  \vspace{2pt}
+}
+\newcommand{\CVEntryDivider}{%
+  \par\vspace{3pt}{\color{CVRule}\hrule height 0.35pt}\vspace{3pt}
+}
 \newcommand{\CVParagraph}[1]{%
+  \par\noindent #1\par\vspace{4pt}
+}
+\newcommand{\CVSkillCategory}[1]{%
+  \par\vspace{5pt}{\color{CVSidebarRule}\hrule height 0.45pt}
+  \vspace{4pt}{\color{CVAccent}\bfseries #1\par}
+  \vspace{2pt}
+}
+\newenvironment{CVSkillTable}{%
+  \fontsize{8.5}{10.2}\selectfont
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-1.3cm\relax}
+      @{}>{\raggedleft\arraybackslash}p{1.3cm}@{}}
+  {\color{CVMuted}\bfseries Skill / Technology} &
+  {\color{CVMuted}\bfseries\fontsize{6.2}{7.2}\selectfont Experience}\\[-1pt]
+}{%
+  \end{tabular}\par
+}
+\newcommand{\CVSkillRow}[2]{#1 & #2\\[1.2pt]}
+\newcommand{\CVSidebarLine}[1]{%
   \par\noindent #1\par\vspace{3pt}
+}
+\newcommand{\CVPageLayout}[3][\textheight]{%
+  \noindent
+  \begin{minipage}[t]{0.35\textwidth}
+    \vspace{0pt}%
+    \raisebox{-\height}{%
+      \colorbox{CVSidebar}{%
+        \begin{minipage}[t][#1][t]{%
+          \dimexpr\linewidth-2\fboxsep-0.65pt\relax}
+          \vspace{0pt}%
+          \CVColumnStart
+          #2
+        \end{minipage}%
+      }%
+      {\color{CVSidebarRule}\vrule width 0.65pt height 0pt depth #1}
+    }%
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.64\textwidth}
+    \vspace{0pt}%
+    \CVMainStart
+    #3
+  \end{minipage}%
 }
 \newenvironment{CVList}{%
   \begin{itemize}
+  \setlength{\leftmargin}{1.25em}
+  \setlength{\itemsep}{2.5pt}
+  \setlength{\topsep}{3pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\partopsep}{0pt}
 }{%
   \end{itemize}
-  \vspace{2pt}
+  \vspace{3pt}
 }

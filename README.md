@@ -24,11 +24,11 @@ LLM-based analysis or generate analysis reports.
 
 The MCP server currently provides:
 
-- `check_analysis_inputs`: verify that `data/input/cv.md`,
-  `data/input/job_description.md`, and
-  `data/input/linkedin_profile.md` exist before Copilot performs semantic
-  analysis. This deterministic check does not read their contents, analyze
-  them, or create reports.
+- `check_analysis_inputs`: verify that the legacy
+  `data/input/cv.md`, `data/input/job_description.md`, and
+  `data/input/linkedin_profile.md` files exist. It does not inspect
+  `cv_main.md`, `other_input.md`, or numbered CV files, read file contents,
+  analyze them, or create reports.
 - `parse_cv`: extract the named main CV PDF and return its text as Markdown.
   When no path is provided, it selects `cv_main.pdf`, case-insensitively.
 - `save_cv_markdown`: when called without a path, convert `cv_main.pdf` to
@@ -59,6 +59,37 @@ neutral station groups; the converter does not guess employer, role, or
 location labels. Repeated marginal lines and page numbers are omitted.
 Unrecognized headings and any uncertain groupings should be reviewed
 manually; the converter does not perform OCR on scanned PDFs.
+
+## CV sources and preparation
+
+The Markdown files in `data/input/` serve different purposes when preparing
+the final CV:
+
+- `cv_main.md` is the authoritative source for employment and education
+  chronology, dates, roles, and the overall career timeline.
+- `other_input.md` is a supplementary, user-provided profile inventory. It
+  contains technical and professional competencies, technologies, self-reported
+  experience durations, specialisations, industry experience, certifications,
+  and language information. Its plus-sign ratings are subjective and should
+  not be copied into the CV. Experience durations may be stated as self-reported
+  and should only be used for the competencies explicitly associated with
+  those durations.
+- `cv_1.md`, `cv_2.md`, and any further numbered CV Markdown files are
+  supplementary evidence for relevant projects, methods, tools, and detailed
+  responsibilities. They do not override the chronology in `cv_main.md`.
+- `linkedin_profile.md` is supplementary for professional details and
+  descriptions; conflicting dates or claims must not override the main CV.
+- `job_description.md` defines the target role and guides which supported
+  qualifications and experience are emphasized. It is not evidence that the
+  candidate has a requested skill.
+
+GitHub Copilot is used interactively to review these sources and prepare or
+update `data/output/cv_output.md`. This is a manual semantic workflow, not an
+MCP or Python analysis feature. The LaTeX build script reads only
+`data/output/cv_output.md`; it does not read or merge any input sources.
+Therefore source evidence must be verified and incorporated into that Markdown
+CV before running the build. The generated `.tex` and `.pdf` are renderings of
+that file, not independent sources of CV facts.
 
 ## Requirements
 
@@ -99,11 +130,14 @@ Start the stdio MCP server with:
 Configure an MCP client to launch that command from this project directory.
 In Copilot, connect the MCP client to the stdio server and call:
 
-- `check_analysis_inputs` to verify all three Markdown source files are
-  available. Then ask Copilot to read those documents, perform the semantic
-  analysis, and create `job_requirements.md`, `evidence_map.md`,
-  `gap_analysis.md`, and `job_fit_analysis.md` under
-  `data/processed/analysis/`. The MCP tool does not create these reports.
+- `check_analysis_inputs` only for the legacy `cv.md` workflow described
+  above. For the manual CV workflow, ask Copilot to read `cv_main.md`,
+  `other_input.md`, relevant numbered CV files, `linkedin_profile.md`, and
+  `job_description.md`, then prepare or update `data/output/cv_output.md`
+  using the source hierarchy in "CV sources and preparation". For semantic
+  job-analysis reports, Copilot can also create `job_requirements.md`,
+  `evidence_map.md`, `gap_analysis.md`, and `job_fit_analysis.md` under
+  `data/processed/analysis/`; the MCP tool does not create these reports.
 - `parse_cv` with an optional local PDF path to return its Markdown text. If
   omitted, it reads `data/input/cv_main.pdf`.
 - `save_cv_markdown` with no path to convert `cv_main.pdf` and all other CV

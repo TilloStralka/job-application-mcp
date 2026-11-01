@@ -91,6 +91,12 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
             text = " ".join(line.strip() for line in paragraph)
             if current is None:
                 contact.append(r"\CVContact{" + _inline_markdown(text) + "}")
+            elif re.fullmatch(r"\*\*.+\*\*", text):
+                current.content.append(
+                    r"\CVDate{"
+                    + _inline_markdown(text[2:-2].strip())
+                    + "}"
+                )
             else:
                 current.content.append(
                     r"\CVParagraph{" + _inline_markdown(text) + "}"
@@ -102,10 +108,49 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
         if list_items:
             if current is None:
                 raise BuildError("Found a list before the first CV section.")
-            items = "\n".join(
-                r"\item " + _inline_markdown(item) for item in list_items
-            )
-            current.content.append(r"\begin{CVList}" + "\n" + items + "\n" + r"\end{CVList}")
+            if current.title == "Core Skills":
+                rows: list[str] = []
+                for item in list_items:
+                    skill, separator, experience = item.partition("|")
+                    if not separator:
+                        raise BuildError(
+                            "Core Skills entries must use 'Skill | Experience' "
+                            "format; use an em dash when experience is unspecified."
+                        )
+                    rows.append(
+                        r"\CVSkillRow{"
+                        + _inline_markdown(skill.strip())
+                        + "}{"
+                        + _inline_markdown(experience.strip())
+                        + "}"
+                    )
+                current.content.append(
+                    r"\begin{CVSkillTable}"
+                    + "\n"
+                    + "\n".join(rows)
+                    + "\n"
+                    + r"\end{CVSkillTable}"
+                )
+            elif current.title in {
+                "Certifications",
+                "Languages",
+                "Additional Information",
+            }:
+                current.content.extend(
+                    r"\CVSidebarLine{" + _inline_markdown(item) + "}"
+                    for item in list_items
+                )
+            else:
+                items = "\n".join(
+                    r"\item " + _inline_markdown(item) for item in list_items
+                )
+                current.content.append(
+                    r"\begin{CVList}"
+                    + "\n"
+                    + items
+                    + "\n"
+                    + r"\end{CVList}"
+                )
             list_items = []
 
     for line in markdown.splitlines():
@@ -122,9 +167,16 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
                 current = Section(heading_text)
                 sections.append(current)
             elif level == 3 and current is not None:
-                current.content.append(
-                    r"\CVEntry{" + _inline_markdown(heading_text) + "}"
-                )
+                if current.title == "Core Skills":
+                    current.content.append(
+                        r"\CVSkillCategory{"
+                        + _inline_markdown(heading_text)
+                        + "}"
+                    )
+                else:
+                    current.content.append(
+                        r"\CVEntry{" + _inline_markdown(heading_text) + "}"
+                    )
             else:
                 raise BuildError(
                     f"Unsupported or misplaced Markdown heading: {line}"
@@ -164,6 +216,7 @@ def _render_sections(sections: list[Section], *, sidebar: bool) -> str:
         section
         for section in sections
         if (section.title in sidebar_titles) == sidebar
+        and section.title != "Core Skills"
     ]
     rendered: list[str] = []
     for section in selected:
@@ -172,6 +225,38 @@ def _render_sections(sections: list[Section], *, sidebar: bool) -> str:
             r"\CVSection{" + _inline_markdown(section.title) + "}" + "\n" + content
         )
     return "\n\n".join(rendered)
+
+
+def _render_core_skills(sections: list[Section]) -> tuple[str, str]:
+    core_skills = next(
+        (section for section in sections if section.title == "Core Skills"),
+        None,
+    )
+    if core_skills is None:
+        return "", ""
+
+    split_marker = r"\CVSkillCategory{BI \& Supporting Tools}"
+    split_index = next(
+        (
+            index
+            for index, block in enumerate(core_skills.content)
+            if block.startswith(split_marker)
+        ),
+        len(core_skills.content),
+    )
+    first_page = core_skills.content[:split_index]
+    second_page = core_skills.content[split_index:]
+    first = (
+        r"\CVSection{Core Skills}" + "\n" + "\n".join(first_page)
+        if first_page
+        else ""
+    )
+    second = (
+        r"\CVSection{Core Skills (continued)}" + "\n" + "\n".join(second_page)
+        if second_page
+        else ""
+    )
+    return first, second
 
 
 def _render_main_pages(sections: list[Section]) -> tuple[str, str]:
@@ -208,12 +293,14 @@ def _render_main_pages(sections: list[Section]) -> tuple[str, str]:
             remaining_entries = entries[2:]
             if first_entries:
                 page_one.append(r"\CVSection{Professional Experience}")
-                page_one.extend(block for entry in first_entries for block in entry)
+                for entry in first_entries:
+                    page_one.extend(entry)
+                    page_one.append(r"\CVEntryDivider")
             if remaining_entries:
                 page_two.append(r"\CVSection{Professional Experience (continued)}")
-                page_two.extend(
-                    block for entry in remaining_entries for block in entry
-                )
+                for entry in remaining_entries:
+                    page_two.extend(entry)
+                    page_two.append(r"\CVEntryDivider")
         else:
             page_two.extend(
                 [
@@ -229,18 +316,20 @@ def convert_markdown(markdown: str, template: str) -> str:
     """Render the supported Markdown content into the reusable LaTeX template."""
     title, contact, sections = _parse_markdown(markdown)
     main_page_one, main_page_two = _render_main_pages(sections)
-    sidebar_page_one = _render_sections(
-        [section for section in sections if section.title == "Core Skills"],
-        sidebar=True,
-    )
-    sidebar_page_two = _render_sections(
-        [
-            section
-            for section in sections
-            if section.title
-            in {"Certifications", "Languages", "Additional Information"}
-        ],
-        sidebar=True,
+    sidebar_page_one, continued_skills = _render_core_skills(sections)
+    sidebar_sections = [
+        section
+        for section in sections
+        if section.title
+        in {"Certifications", "Languages", "Additional Information"}
+    ]
+    sidebar_page_two = "\n\n".join(
+        part
+        for part in (
+            continued_skills,
+            _render_sections(sidebar_sections, sidebar=True),
+        )
+        if part
     )
     replacements = {
         "{{CV_TITLE}}": _inline_markdown(title),

@@ -3,6 +3,14 @@
 This template converts `data/output/cv_output.md` to a reusable LaTeX
 document and, when a compiler is installed, a selectable-text PDF.
 
+The build script consumes only `data/output/cv_output.md`. For the source
+hierarchy used to prepare that file, see the repository's main README:
+`cv_main.md` controls chronology, `other_input.md` supplements skills and
+self-reported experience durations, other CVs and LinkedIn provide supporting
+details, and the job description guides targeting. Copilot performs this
+source review interactively; the build script does not read or merge those
+source files.
+
 ## Prerequisites
 
 - Python 3.12 or newer; the converter uses only the Python standard library.
@@ -15,9 +23,13 @@ en dashes and typographic punctuation. The compiler can be overridden with
 `--compiler` or the `CV_LATEX_COMPILER` environment variable if you have a
 compatible XeLaTeX executable under a different name.
 
-The unequal-width columns use standard LaTeX `minipage` environments, so no
-`paracol` package is required. The CV is divided into two explicit page
-layouts to keep the narrow sidebar aligned beside the wider content column.
+The layout uses standard LaTeX `minipage` environments, so no `paracol`
+package is required. The 35% sidebar has a pale teal background and a vertical
+separator; skill categories use borderless tables with right-aligned
+experience durations. The main column uses 10.5 pt body text. The two-page
+content split follows complete experience entries rather than breaking an
+employer block across pages. The tables use standard LaTeX `tabular` and the
+`array` package included with the BasicTeX distribution used for development.
 
 ## Build
 
