@@ -14,10 +14,23 @@ remain grounded in information the user actually provided.
   call business logic, and return results.
 - The planned flow is CV PDF and LinkedIn profile input plus a public job
   description, followed by comparison and evidence-based recommendations.
-- The current milestone parses CV and LinkedIn profile PDFs into local
-  Markdown, and reads public job URLs into local Markdown through MCP. This
-  is local PDF text extraction, not LinkedIn scraping. Do not implement
-  profile comparison, job matching, or recommendations until requested.
+- The MCP parses CV and LinkedIn profile PDFs into local Markdown and reads
+  public job URLs into local Markdown. This is local PDF text extraction, not
+  LinkedIn scraping. Semantic comparison and job-specific CV generation are
+  interactive Copilot workflows, not MCP LLM features.
+
+## CV authoring
+
+- For CV creation or tailoring, use
+  [the workspace prompt](./prompts/tailor-cv.prompt.md) and follow
+  [the CV authoring instructions](./instructions/cv-authoring.instructions.md).
+- Dynamically prioritize supported skills for the current job description and
+  preserve a distinct scientific and laboratory expertise category.
+- Attribute durations conservatively: explicit years take precedence; transfer
+  them only to closely related skills supported by the source documents; never
+  invent or inflate a duration.
+- The Python PDF builder only renders `data/output/cv_output.md`; it does not
+  perform semantic matching or decide which skills to include.
 
 ## Technology
 

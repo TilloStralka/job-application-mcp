@@ -54,9 +54,30 @@
   \vspace{2pt}{\color{CVRule}\hrule height 0.5pt}
   \vspace{4pt}
 }
+\newcommand{\CVSkillsHeader}{%
+  \par\vspace{6pt}
+  \noindent
+  \begin{minipage}[b]{0.57\linewidth}
+    {\color{CVAccent}\bfseries\fontsize{12}{14}\selectfont Core Skills}
+  \end{minipage}%
+  \begin{minipage}[b]{0.43\linewidth}
+    \raggedleft{\color{CVMuted}\bfseries\fontsize{7.2}{8.5}\selectfont
+      Experience (years)}
+  \end{minipage}\par
+  \vspace{2pt}{\color{CVRule}\hrule height 0.5pt}\vspace{4pt}
+}
+\newcommand{\CVSkillsContinuation}{%
+  \CVSection{Core Skills (continued)}
+}
+\newcommand{\CVContactTitle}{%
+  \par\vspace{5pt}
+  {\color{CVAccent}\bfseries\fontsize{11}{13}\selectfont Contact\par}
+  \vspace{2pt}{\color{CVSidebarRule}\hrule height 0.45pt}
+  \vspace{3pt}
+}
 \newcommand{\CVContact}[1]{%
   {\color{CVMuted}\fontsize{8}{9.5}\selectfont #1\par}
-  \vspace{5pt}
+  \vspace{1.5pt}
 }
 \newcommand{\CVEntry}[1]{%
   \par\vspace{7pt}{\color{CVText}\bfseries #1\par}
@@ -81,33 +102,30 @@
   \fontsize{8.5}{10.2}\selectfont
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-1.3cm\relax}
       @{}>{\raggedleft\arraybackslash}p{1.3cm}@{}}
-  {\color{CVMuted}\bfseries Skill / Technology} &
-  {\color{CVMuted}\bfseries\fontsize{6.2}{7.2}\selectfont Experience}\\[-1pt]
 }{%
   \end{tabular}\par
 }
-\newcommand{\CVSkillRow}[2]{#1 & #2\\[1.2pt]}
+\newcommand{\CVSkillRow}[2]{#1 & #2\\[1.8pt]}
 \newcommand{\CVSidebarLine}[1]{%
   \par\noindent #1\par\vspace{3pt}
 }
 \newcommand{\CVPageLayout}[3][\textheight]{%
   \noindent
-  \begin{minipage}[t]{0.35\textwidth}
+  \begin{minipage}[t]{0.34\textwidth}
     \vspace{0pt}%
     \raisebox{-\height}{%
       \colorbox{CVSidebar}{%
         \begin{minipage}[t][#1][t]{%
-          \dimexpr\linewidth-2\fboxsep-0.65pt\relax}
+          \dimexpr\linewidth-2\fboxsep\relax}
           \vspace{0pt}%
           \CVColumnStart
           #2
         \end{minipage}%
       }%
-      {\color{CVSidebarRule}\vrule width 0.65pt height 0pt depth #1}
     }%
   \end{minipage}%
   \hfill
-  \begin{minipage}[t]{0.64\textwidth}
+  \begin{minipage}[t]{0.62\textwidth}
     \vspace{0pt}%
     \CVMainStart
     #3

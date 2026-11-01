@@ -20,7 +20,7 @@ Contact [GitHub](https://example.test/a_b).
 
 ## Core Skills
 ### Data Engineering
-- Python_3 | 3 years
+- Python_3 | 3
 
 ## Professional Profile
 An *analyst* with $100 experience and a # focus.
@@ -39,11 +39,12 @@ An *analyst* with $100 experience and a # focus.
     assert r"\CVName{Name \& 50\% ready}" in result
     assert r"\href{https://example.test/a\_b}{GitHub}" in result
     assert r"\CVContact{Contact" in result
-    assert r"\CVSection{Core Skills}" in result
+    assert r"\CVSkillsHeader" in result
+    assert result.count(r"\CVSkillsHeader") == 1
     assert r"\CVSection{Professional Profile}" in result
     assert r"\CVSkillCategory{Data Engineering}" in result
     assert r"\begin{CVSkillTable}" in result
-    assert r"\CVSkillRow{Python\_3}{3 years}" in result
+    assert r"\CVSkillRow{Python\_3}{3}" in result
     assert r"\textit{analyst}" in result
     assert r"\$100" in result
     assert r"\# focus" in result
@@ -52,6 +53,53 @@ An *analyst* with $100 experience and a # focus.
     assert r"\CVDate{2020–Present}" in result
     assert r"\item " not in result.split(r"\CVSection{Professional Profile}")[0]
     assert "{{" not in result
+
+
+def test_core_skills_split_balances_arbitrary_categories_without_repeated_headers():
+    sections = build_cv._parse_markdown(
+        """# Name
+
+## Core Skills
+### Cloud Platforms
+- Azure | 3
+
+### Scientific Analysis
+- Measurement data | 8
+
+### Programming
+- Python | 8
+
+### Data Engineering
+- ETL | 5
+"""
+    )[2]
+
+    first_page, second_page = build_cv._render_core_skills(sections)
+
+    assert "Cloud Platforms" in first_page
+    assert "Scientific Analysis" in first_page
+    assert "Programming" in second_page
+    assert "Data Engineering" in second_page
+    assert first_page.count("Experience (years)") == 0
+    assert second_page.count("Experience (years)") == 0
+    assert first_page.startswith(r"\CVSkillsHeader")
+    assert second_page.startswith(r"\CVSkillsContinuation")
+
+
+def test_core_skills_reject_non_numeric_experience_values():
+    source = """# Name
+
+## Core Skills
+### Data Engineering
+- Python | about 3 years
+"""
+
+    try:
+        build_cv._parse_markdown(source)
+    except build_cv.BuildError as error:
+        assert "number of years" in str(error)
+    else:
+        raise AssertionError("Expected malformed experience value to fail")
 
 
 def test_convert_markdown_rejects_misplaced_heading():
@@ -119,10 +167,14 @@ def test_convert_actual_cv_source(tmp_path):
     rendered_path.write_text(result, encoding="utf-8")
 
     assert r"\CVSection{Professional Profile}" in result
-    assert r"\CVSection{Core Skills}" in result
-    assert r"\CVSection{Core Skills (continued)}" in result
-    assert r"\CVSkillRow{ETL development}{5 years}" in result
-    assert r"\CVSkillRow{Azure SQL Database}{3 years}" in result
+    assert r"\CVSkillsHeader" in result
+    assert r"\CVSkillsContinuation" in result
+    assert r"\CVSkillRow{ETL development}{5}" in result
+    assert r"\CVSkillRow{Azure SQL Database}{3}" in result
+    assert r"\CVSkillRow{Microsoft Fabric}{3}" in result
+    assert r"\CVSkillRow{Azure DevOps}{3}" in result
+    assert result.count(r"\CVSkillsHeader") == 1
+    assert result.count(r"\CVContactTitle") == 1
     assert "Experience durations above are self-reported" not in source
     assert r"\CVSection{Professional Experience}" in result
     assert r"\CVSection{Professional Experience (continued)}" in result

@@ -71,9 +71,25 @@ the final CV:
   contains technical and professional competencies, technologies, self-reported
   experience durations, specialisations, industry experience, certifications,
   and language information. Its plus-sign ratings are subjective and should
-  not be copied into the CV. Experience durations may be stated as self-reported
-  and should only be used for the competencies explicitly associated with
-  those durations.
+  not be copied into the CV. Explicit experience durations take priority.
+  Before saving the final CV, Copilot must check every sidebar skill for a
+  supportable duration, using this order: exact skill duration, directly
+  related skill/technology duration, then the closest reasonable broader
+  competency/category duration. A related skill need not have the same name,
+  but the source documents must support the relationship. Choose the most
+  relevant conservative value when several durations could apply, never exceed
+  its supporting source duration, and never add durations together. Do not
+  leave a dash just because the exact technology name is absent. For example,
+  SAP's 2 years may cover documented SAP BW experience; the stated 3 years in
+  Azure Databricks/cloud data analytics may cover documented related Azure,
+  Fabric, and lakehouse skills; Python's 8 years may cover documented Python
+  libraries such as pandas, NumPy, and SciPy; and the 8 years of scientific
+  and laboratory experience may cover closely related documented measurement
+  analysis and experimental techniques. Retain a shorter explicit value such
+  as the 5 years for automated XRD/TEM measurements. Use a dash only after
+  checking exact, related, and broader evidence and finding no sufficiently
+  close basis. Machine-learning skills retain their separate 3-year duration.
+  The detailed transfer rules are in the linked CV-authoring instructions.
 - `cv_1.md`, `cv_2.md`, and any further numbered CV Markdown files are
   supplementary evidence for relevant projects, methods, tools, and detailed
   responsibilities. They do not override the chronology in `cv_main.md`.
@@ -84,8 +100,14 @@ the final CV:
   candidate has a requested skill.
 
 GitHub Copilot is used interactively to review these sources and prepare or
-update `data/output/cv_output.md`. This is a manual semantic workflow, not an
-MCP or Python analysis feature. The LaTeX build script reads only
+update `data/output/cv_output.md`. Use the workspace prompt
+[`Tailor CV to Job`](./.github/prompts/tailor-cv.prompt.md); its detailed rules
+are in
+[`cv-authoring.instructions.md`](./.github/instructions/cv-authoring.instructions.md).
+The prompt requires job-specific skill selection, ordering, grouping, and
+detail, and preserves a distinct Scientific & Laboratory Expertise category.
+The MCP does not perform this semantic prioritisation: it is an interactive
+Copilot workflow, not a Python analysis feature. The LaTeX build script reads only
 `data/output/cv_output.md`; it does not read or merge any input sources.
 Therefore source evidence must be verified and incorporated into that Markdown
 CV before running the build. The generated `.tex` and `.pdf` are renderings of

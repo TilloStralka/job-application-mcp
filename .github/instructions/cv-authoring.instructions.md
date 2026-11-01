@@ -1,0 +1,100 @@
+---
+description: "Use when creating or tailoring data/output/cv_output.md, especially when prioritising skills for a job, grouping scientific expertise, or assigning experience durations."
+applyTo: "data/output/cv_output.md"
+---
+
+# CV authoring rules
+
+## Evidence and source priority
+
+- Read `data/input/job_description.md`, `data/input/other_input.md`,
+  `data/input/cv_main.md`, every available supplementary `data/input/cv_*.md`,
+  `data/input/linkedin_profile.md`, and any relevant existing analysis reports
+  before changing the CV.
+- Use `cv_main.md` as the authority for employment and education chronology.
+  Other sources can add supported details but must not silently override its
+  dates.
+- Treat the job description as targeting guidance, never as evidence that the
+  candidate has a requested skill.
+- Never invent a skill, technology, role, responsibility, achievement,
+  qualification, or experience duration. Do not copy plus-sign ratings.
+- Keep the full competency inventory in its source file. The tailored CV
+  sidebar is a job-specific selection, not a replacement for that inventory.
+
+## Job-specific skill prioritisation
+
+1. Extract the job's technologies, data lifecycle activities, domain needs,
+   consulting responsibilities, and other explicit requirements.
+2. Compare those needs with the complete supported competency inventory and
+   the detailed experience in the source CVs.
+3. Order skill categories and skills by direct relevance, then by supported
+   transferable relevance. Use concise names and merge only genuinely related
+   items.
+4. Change category order, selection, and length for each target role. Do not
+   reuse a fixed sidebar unchanged for every application.
+5. Always retain a distinct `Scientific & Laboratory Expertise` category
+   containing relevant, source-supported scientific and experimental skills.
+   Its detail may be compact for a non-scientific role, but do not drop the
+   category merely to save space.
+6. Preserve less-relevant competencies in the source inventory even when they
+   do not fit the tailored sidebar. Never add unsupported requirements such as
+   Kafka or Palantir Foundry as candidate skills.
+
+## Experience-duration attribution
+
+- Before writing the final CV, review every skill in every sidebar category and
+  actively resolve each missing duration from the source evidence. Do not use
+  an em dash merely because the source does not repeat the skill's exact name.
+- Apply this evidence hierarchy for each skill:
+  1. Use a duration explicitly stated for that exact skill.
+  2. Otherwise, use an explicitly stated duration for a directly related skill
+     or technology.
+  3. Otherwise, use the closest broader competency or technology category
+     that reasonably covers the skill.
+  4. If multiple related durations could apply, choose the most relevant and
+     conservative supported value.
+- A related skill need not have the same name. The semantic relationship must
+  be supported by the source documents, and the assigned duration must never
+  exceed the duration of its supporting evidence. Never add separate durations
+  together, infer durations from unrelated job dates, or assign a duration
+  based only on superficial similarity.
+- Apply the relationship rule consistently across data engineering, cloud
+  platforms, programming, databases, data science, BI/tools, business domains,
+  and scientific/laboratory skills. In particular:
+  - SAP's stated 2 years also covers SAP BW where the documented SAP experience
+    supports it.
+  - The stated 3 years for Azure Databricks and cloud data analytics can cover
+    Microsoft Fabric, Azure DevOps, and related lakehouse technologies where
+    the CV sources document that work.
+  - Python's stated 8 years can cover pandas, NumPy, and SciPy when documented
+    as Python libraries; it does not replace the separate 3-year machine
+    learning duration for the named ML frameworks and methods.
+  - The stated 8 years of scientific/industrial data analysis and laboratory
+    experience can cover closely related measurement-data analysis and
+    experimental techniques when those techniques are also documented in the
+    CV sources. Use a shorter explicit duration instead where available, such
+    as the 5 years stated for automated XRD/TEM measurements.
+- Use an em dash (`—`) only after checking the exact skill, directly related
+  skills, and the closest reasonable broader competency and finding no
+  sufficiently close, evidence-based duration. Record only the resulting
+  duration in the CV; do not copy plus ratings or add a disclaimer.
+- In the Markdown `Core Skills` section, write each entry as
+  `- Skill or technology | N` using digits only for years, or
+  `- Skill or technology | —` when no supported duration is available. The
+  renderer displays the header `Experience (years)` once and prints only the
+  number beside each skill.
+
+## Output
+
+- Keep the CV in professional English and tailor profile and experience
+  emphasis to the target role without changing facts.
+- Use `## Contact` for separate contact lines, followed by `## Core Skills`
+  with role-specific `###` skill categories.
+- Keep the skills free of Markdown tables and nested bullets: one
+  `Skill | duration` item per line. The PDF renderer lays these out as a
+  borderless two-column table.
+- Leave professional-experience bullets intact where useful. Do not add a
+  duration disclaimer; the numeric values belong directly in the skills table.
+- Update only `data/output/cv_output.md` for CV content. Do not edit input
+  sources or generated LaTeX/PDF files manually; run
+  `python scripts/build_cv.py` to regenerate those artifacts.

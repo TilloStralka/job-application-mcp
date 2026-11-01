@@ -91,6 +91,10 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
             text = " ".join(line.strip() for line in paragraph)
             if current is None:
                 contact.append(r"\CVContact{" + _inline_markdown(text) + "}")
+            elif current.title == "Contact":
+                current.content.append(
+                    r"\CVContact{" + _inline_markdown(text) + "}"
+                )
             elif re.fullmatch(r"\*\*.+\*\*", text):
                 current.content.append(
                     r"\CVDate{"
@@ -115,13 +119,20 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
                     if not separator:
                         raise BuildError(
                             "Core Skills entries must use 'Skill | Experience' "
-                            "format; use an em dash when experience is unspecified."
+                            "format; use a number or an em dash when experience "
+                            "is unspecified."
+                        )
+                    experience = experience.strip()
+                    if not re.fullmatch(r"\d+|—", experience):
+                        raise BuildError(
+                            "Core Skills experience must be a number of years "
+                            "or an em dash when unspecified."
                         )
                     rows.append(
                         r"\CVSkillRow{"
                         + _inline_markdown(skill.strip())
                         + "}{"
-                        + _inline_markdown(experience.strip())
+                        + _inline_markdown(experience)
                         + "}"
                     )
                 current.content.append(
@@ -207,6 +218,7 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
 
 def _render_sections(sections: list[Section], *, sidebar: bool) -> str:
     sidebar_titles = {
+        "Contact",
         "Core Skills",
         "Certifications",
         "Languages",
@@ -221,8 +233,13 @@ def _render_sections(sections: list[Section], *, sidebar: bool) -> str:
     rendered: list[str] = []
     for section in selected:
         content = "\n".join(section.content)
+        heading = (
+            r"\CVContactTitle"
+            if section.title == "Contact"
+            else r"\CVSection{" + _inline_markdown(section.title) + "}"
+        )
         rendered.append(
-            r"\CVSection{" + _inline_markdown(section.title) + "}" + "\n" + content
+            heading + "\n" + content
         )
     return "\n\n".join(rendered)
 
@@ -235,24 +252,41 @@ def _render_core_skills(sections: list[Section]) -> tuple[str, str]:
     if core_skills is None:
         return "", ""
 
-    split_marker = r"\CVSkillCategory{BI \& Supporting Tools}"
-    split_index = next(
-        (
-            index
-            for index, block in enumerate(core_skills.content)
-            if block.startswith(split_marker)
-        ),
-        len(core_skills.content),
-    )
-    first_page = core_skills.content[:split_index]
-    second_page = core_skills.content[split_index:]
+    groups: list[list[str]] = []
+    for block in core_skills.content:
+        if block.startswith(r"\CVSkillCategory{") or not groups:
+            groups.append([block])
+        else:
+            groups[-1].append(block)
+
+    def group_weight(group: list[str]) -> int:
+        weight = 2
+        for block in group:
+            for skill in re.findall(r"\\CVSkillRow\{([^{}]*)\}", block):
+                weight += max(1, (len(skill) + 43) // 44)
+        return weight
+
+    first_page: list[str] = []
+    second_page: list[str] = []
+    if len(groups) > 1:
+        weights = [group_weight(group) for group in groups]
+        split_index = min(
+            range(1, len(groups)),
+            key=lambda index: abs(
+                sum(weights[:index]) - 0.53 * sum(weights)
+            ),
+        )
+        first_page = [block for group in groups[:split_index] for block in group]
+        second_page = [block for group in groups[split_index:] for block in group]
+    elif groups:
+        first_page = groups[0]
     first = (
-        r"\CVSection{Core Skills}" + "\n" + "\n".join(first_page)
+        r"\CVSkillsHeader" + "\n" + "\n".join(first_page)
         if first_page
         else ""
     )
     second = (
-        r"\CVSection{Core Skills (continued)}" + "\n" + "\n".join(second_page)
+        r"\CVSkillsContinuation" + "\n" + "\n".join(second_page)
         if second_page
         else ""
     )
@@ -265,6 +299,7 @@ def _render_main_pages(sections: list[Section]) -> tuple[str, str]:
 
     for section in sections:
         if section.title in {
+            "Contact",
             "Core Skills",
             "Certifications",
             "Languages",
@@ -317,6 +352,13 @@ def convert_markdown(markdown: str, template: str) -> str:
     title, contact, sections = _parse_markdown(markdown)
     main_page_one, main_page_two = _render_main_pages(sections)
     sidebar_page_one, continued_skills = _render_core_skills(sections)
+    contact_section = [
+        section for section in sections if section.title == "Contact"
+    ]
+    contact_content = _render_sections(contact_section, sidebar=True)
+    sidebar_page_one = "\n\n".join(
+        part for part in (contact_content, sidebar_page_one) if part
+    )
     sidebar_sections = [
         section
         for section in sections
