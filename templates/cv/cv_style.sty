@@ -1,0 +1,70 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cv_style}[2026/10/29 Reusable two-column CV styling]
+
+\RequirePackage{fontspec}
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{microtype}
+\RequirePackage{hyperref}
+
+\geometry{
+  a4paper,
+  top=1.35cm,
+  bottom=1.35cm,
+  left=1.45cm,
+  right=1.45cm,
+  columnsep=0.72cm
+}
+\setmainfont{Arial}
+\definecolor{CVAccent}{HTML}{176B70}
+\definecolor{CVText}{HTML}{263238}
+\definecolor{CVMuted}{HTML}{58666B}
+\definecolor{CVRule}{HTML}{C8D9D9}
+
+\color{CVText}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=CVAccent,
+  linkcolor=CVAccent,
+  pdfauthor={},
+  pdftitle={Curriculum Vitae}
+}
+\urlstyle{same}
+
+\renewcommand{\labelitemi}{\textcolor{CVAccent}{\textbullet}}
+
+\newcommand{\CVName}[1]{%
+  {\color{CVAccent}\fontsize{23}{26}\selectfont\bfseries #1\par}
+  \vspace{5pt}
+  {\color{CVRule}\hrule height 1pt}
+  \vspace{7pt}
+}
+\newcommand{\CVColumnStart}{\small}
+\newcommand{\CVMainStart}{\small}
+\newcommand{\CVSection}[1]{%
+  \par\vspace{7pt}
+  {\color{CVAccent}\bfseries\large #1\par}
+  \vspace{1.5pt}{\color{CVRule}\hrule height 0.5pt}
+  \vspace{4pt}
+}
+\newcommand{\CVContact}[1]{%
+  {\color{CVMuted}\footnotesize #1\par}
+  \vspace{5pt}
+}
+\newcommand{\CVEntry}[1]{%
+  \vspace{3pt}{\color{CVText}\bfseries #1\par}
+  \vspace{1pt}
+}
+\newcommand{\CVParagraph}[1]{%
+  \par\noindent #1\par\vspace{3pt}
+}
+\newenvironment{CVList}{%
+  \begin{itemize}
+}{%
+  \end{itemize}
+  \vspace{2pt}
+}
