@@ -24,11 +24,16 @@ remain grounded in information the user actually provided.
 - For CV creation or tailoring, use
   [the workspace prompt](./prompts/tailor-cv.prompt.md) and follow
   [the CV authoring instructions](./instructions/cv-authoring.instructions.md).
+- Read and consider `data/input/additional_information.md` for every CV
+  generation when present; its absence is optional and must not block the
+  workflow.
 - Dynamically prioritize supported skills for the current job description and
   preserve a distinct scientific and laboratory expertise category.
 - Attribute durations conservatively: explicit years take precedence; transfer
   them only to closely related skills supported by the source documents; never
   invent or inflate a duration.
+- Keep the compact inline green Contact links and the two-line EXPERIENCE /
+  (YEARS) heading aligned over the existing right-aligned duration column.
 - The Python PDF builder only renders `data/output/cv_output.md`; it does not
   perform semantic matching or decide which skills to include.
 

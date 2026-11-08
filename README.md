@@ -90,6 +90,13 @@ the final CV:
   checking exact, related, and broader evidence and finding no sufficiently
   close basis. Machine-learning skills retain their separate 3-year duration.
   The detailed transfer rules are in the linked CV-authoring instructions.
+- `additional_information.md` is an optional user-maintained source for
+  supplementary skills and technologies, projects and achievements, CV
+  content priorities, layout preferences, and other future-generation
+  instructions. Whenever it exists, Copilot reads it for each CV generation
+  and applies relevant priorities or exclusions without duplicating existing
+  information. Its absence does not interrupt the workflow, and its contents
+  do not justify unsupported qualifications, achievements, or experience.
 - `cv_1.md`, `cv_2.md`, and any further numbered CV Markdown files are
   supplementary evidence for relevant projects, methods, tools, and detailed
   responsibilities. They do not override the chronology in `cv_main.md`.
@@ -105,7 +112,8 @@ update `data/output/cv_output.md`. Use the workspace prompt
 are in
 [`cv-authoring.instructions.md`](./.github/instructions/cv-authoring.instructions.md).
 The prompt requires job-specific skill selection, ordering, grouping, and
-detail, and preserves a distinct Scientific & Laboratory Expertise category.
+detail, reads the optional `additional_information.md` when present, and
+preserves a distinct Scientific & Laboratory Expertise category.
 The MCP does not perform this semantic prioritisation: it is an interactive
 Copilot workflow, not a Python analysis feature. The LaTeX build script reads only
 `data/output/cv_output.md`; it does not read or merge any input sources.

@@ -10,7 +10,14 @@ applyTo: "data/output/cv_output.md"
 - Read `data/input/job_description.md`, `data/input/other_input.md`,
   `data/input/cv_main.md`, every available supplementary `data/input/cv_*.md`,
   `data/input/linkedin_profile.md`, and any relevant existing analysis reports
-  before changing the CV.
+  before changing the CV. Also read `data/input/additional_information.md`
+  whenever it exists; this supplementary file is optional, and its absence
+  must not interrupt CV generation.
+- For each target job, consider relevant skills, achievements, explicit
+  content priorities, exclusions, and layout preferences from
+  `additional_information.md`. Follow supported priorities without
+  duplicating existing information. The file is not evidence for unsupported
+  qualifications, achievements, or experience.
 - Use `cv_main.md` as the authority for employment and education chronology.
   Other sources can add supported details but must not silently override its
   dates.
@@ -81,8 +88,8 @@ applyTo: "data/output/cv_output.md"
 - In the Markdown `Core Skills` section, write each entry as
   `- Skill or technology | N` using digits only for years, or
   `- Skill or technology | —` when no supported duration is available. The
-  renderer displays the header `Experience (years)` once and prints only the
-  number beside each skill.
+  renderer displays `EXPERIENCE` and `(YEARS)` on separate right-aligned lines
+  above the numeric column and prints only the number beside each skill.
 
 ## Output
 
@@ -98,3 +105,7 @@ applyTo: "data/output/cv_output.md"
 - Update only `data/output/cv_output.md` for CV content. Do not edit input
   sources or generated LaTeX/PDF files manually; run
   `python scripts/build_cv.py` to regenerate those artifacts.
+- Keep the Contact section compact, with inline green-highlighted links
+  labeled LinkedIn, GitHub, and ORCID. Use the source LinkedIn and GitHub URLs
+  and `https://orcid.org/0000-0002-7984-7399` for ORCID; show only the ORCID
+  label, not its identifier.

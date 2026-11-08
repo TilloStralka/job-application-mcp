@@ -16,6 +16,8 @@ career sources before editing:
 - `data/input/other_input.md`
 - all available supplementary `data/input/cv_*.md` files
 - `data/input/linkedin_profile.md`
+- `data/input/additional_information.md` (if present; its absence is optional
+  and must not interrupt the workflow)
 - relevant existing reports in `data/processed/analysis/`
 - the current `data/output/cv_output.md`
 
@@ -55,6 +57,14 @@ Keep the CV in English, preserve confirmed chronology, and use the skill-entry
 format `- Competency | 3` or `- Competency | —` under `## Core Skills` and
 role-relevant `###` categories. Check every assigned duration against the
 sources before saving the CV.
+
+Whenever `data/input/additional_information.md` exists, read it for every
+generation and apply relevant additional skills, achievements, content
+priorities, exclusions, and layout preferences. Avoid duplicating information;
+the file does not justify unsupported claims. Preserve compact inline
+green-highlighted Contact links labeled LinkedIn, GitHub, and ORCID, using the
+source LinkedIn/GitHub destinations and
+`https://orcid.org/0000-0002-7984-7399`; display only the ORCID label.
 
 Write the complete ready-to-review CV directly to `data/output/cv_output.md`.
 Do not modify source files, analysis reports, application code, or LaTeX

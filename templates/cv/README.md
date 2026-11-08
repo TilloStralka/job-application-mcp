@@ -7,7 +7,10 @@ The build script consumes only `data/output/cv_output.md`. For the source
 hierarchy used to prepare that file, see the repository's main README:
 `cv_main.md` controls chronology, `other_input.md` supplements skills and
 self-reported experience durations, other CVs and LinkedIn provide supporting
-details, and the job description guides targeting. Copilot performs this
+details, `data/input/additional_information.md` optionally provides further
+skills, achievements, content priorities, exclusions, and layout preferences,
+and the job description guides targeting. Copilot reads the optional file
+whenever it exists; its absence does not interrupt the workflow. Copilot performs this
 source review interactively; the build script does not read or merge those
 source files.
 
@@ -27,8 +30,10 @@ The layout uses standard LaTeX `minipage` environments, so no `paracol`
 package is required. The 34% sidebar has a pale teal background and a wider
 gutter, with no vertical separator. Skill categories use borderless tables
 with left-aligned skills, right-aligned numeric durations, and dividers only
-between categories. `Experience (years)` appears once beside the Core Skills
-heading. The main column uses 10.5 pt body text. The two-page
+between categories. `EXPERIENCE` and `(YEARS)` appear on separate,
+right-aligned lines directly above the numeric column. Contact links remain
+compact inline green-highlighted labels. The main column uses 10.5 pt body
+text. The two-page
 content split follows complete experience entries rather than breaking an
 employer block across pages. The tables use standard LaTeX `tabular` and the
 `array` package included with the BasicTeX distribution used for development.

@@ -175,9 +175,29 @@ def test_convert_actual_cv_source(tmp_path):
     assert r"\CVSkillRow{Azure DevOps}{3}" in result
     assert result.count(r"\CVSkillsHeader") == 1
     assert result.count(r"\CVContactTitle") == 1
+    assert (
+        r"\href{https://www.linkedin.com/in/tillmannstralka}{LinkedIn}"
+        in result
+    )
+    assert r"\href{https://github.com/TilloStralka}{GitHub}" in result
+    assert (
+        r"\href{https://orcid.org/0000-0002-7984-7399}{ORCID}" in result
+    )
     assert "Experience durations above are self-reported" not in source
     assert r"\CVSection{Professional Experience}" in result
     assert r"\CVSection{Professional Experience (continued)}" in result
     assert "{{" not in result
     assert "TeX Gyre" not in result
     assert rendered_path.is_file()
+
+
+def test_skill_experience_heading_is_two_lines_aligned_to_duration_column():
+    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+        encoding="utf-8"
+    )
+    header = style.split(r"\newcommand{\CVSkillsHeader}", maxsplit=1)[1]
+    header = header.split(r"\newcommand{\CVSkillsContinuation}", maxsplit=1)[0]
+
+    assert r"\makebox[1.3cm][r]" in header
+    assert r"\shortstack[r]{EXPERIENCE\\(YEARS)}" in header
+    assert "Experience (years)" not in header
