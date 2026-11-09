@@ -170,9 +170,8 @@ def test_convert_actual_cv_source(tmp_path):
     assert r"\CVSkillsHeader" in result
     assert r"\CVSkillsContinuation" in result
     assert r"\CVSkillRow{ETL development}{5}" in result
-    assert r"\CVSkillRow{Azure SQL Database}{3}" in result
+    assert r"\CVSkillRow{PostgreSQL}{3}" in result
     assert r"\CVSkillRow{Microsoft Fabric}{3}" in result
-    assert r"\CVSkillRow{Azure DevOps}{3}" in result
     assert result.count(r"\CVSkillsHeader") == 1
     assert result.count(r"\CVContactTitle") == 1
     assert (
@@ -186,6 +185,48 @@ def test_convert_actual_cv_source(tmp_path):
     assert "Experience durations above are self-reported" not in source
     assert r"\CVSection{Professional Experience}" in result
     assert r"\CVSection{Professional Experience (continued)}" in result
+    category_order = [
+        "Data Engineering",
+        "Cloud & Data Platforms",
+        "Programming & Databases",
+        "BI & Supporting Tools",
+        "Data Science & Machine Learning",
+        "Consulting & Industry Experience",
+        "Scientific & Laboratory Expertise",
+    ]
+    positions = [
+        result.index(
+            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
+        )
+        for category in category_order
+    ]
+    assert positions == sorted(positions)
+    page_one_sidebar = result.split(r"\CVSection{Professional Profile}", 1)[0]
+    page_two_sidebar = result.split(r"\CVSkillsContinuation", 1)[1].split(
+        r"\CVSection{Professional Experience (continued)}", 1
+    )[0]
+    for category in category_order[:4]:
+        rendered_category = (
+            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
+        )
+        assert rendered_category in page_one_sidebar
+        assert rendered_category not in page_two_sidebar
+    for category in category_order[4:]:
+        rendered_category = (
+            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
+        )
+        assert rendered_category in page_two_sidebar
+    sidebar_source = source.split("## Core Skills", 1)[1].split(
+        "## Professional Experience", 1
+    )[0]
+    for excluded_skill in (
+        "Kafka",
+        "Palantir Foundry",
+        "SAP BW",
+        "LabVIEW",
+        "Optical microscopy",
+    ):
+        assert excluded_skill not in sidebar_source
     assert "{{" not in result
     assert "TeX Gyre" not in result
     assert rendered_path.is_file()
@@ -201,3 +242,13 @@ def test_skill_experience_heading_is_two_lines_aligned_to_duration_column():
     assert r"\makebox[1.3cm][r]" in header
     assert r"\shortstack[r]{EXPERIENCE\\(YEARS)}" in header
     assert "Experience (years)" not in header
+
+
+def test_plain_page_numbers_are_muted_and_right_aligned():
+    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+        encoding="utf-8"
+    )
+
+    assert r"\renewcommand{\ps@plain}" in style
+    assert r"\hfil{\color{CVMuted}" in style
+    assert r"\hspace{0.25cm}" in style

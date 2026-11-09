@@ -113,7 +113,10 @@ are in
 [`cv-authoring.instructions.md`](./.github/instructions/cv-authoring.instructions.md).
 The prompt requires job-specific skill selection, ordering, grouping, and
 detail, reads the optional `additional_information.md` when present, and
-preserves a distinct Scientific & Laboratory Expertise category.
+preserves a distinct Scientific & Laboratory Expertise category. Source files
+are a knowledge base, not a checklist: the tailored sidebar includes only
+skills explicitly requested, closely related, or useful supporting evidence
+for the target role, and omits unrelated or marginal items.
 The MCP does not perform this semantic prioritisation: it is an interactive
 Copilot workflow, not a Python analysis feature. The LaTeX build script reads only
 `data/output/cv_output.md`; it does not read or merge any input sources.

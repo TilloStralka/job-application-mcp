@@ -33,9 +33,13 @@ with left-aligned skills, right-aligned numeric durations, and dividers only
 between categories. `EXPERIENCE` and `(YEARS)` appear on separate,
 right-aligned lines directly above the numeric column. Contact links remain
 compact inline green-highlighted labels. The main column uses 10.5 pt body
-text. The two-page
-content split follows complete experience entries rather than breaking an
-employer block across pages. The tables use standard LaTeX `tabular` and the
+text with more generous baseline and block spacing. Page numbers are small,
+muted, and right-aligned within the text margins. The two-page content split
+follows complete experience entries rather than breaking an employer block
+across pages. Skill selection is performed interactively by Copilot using the
+job description; the renderer preserves the Markdown category order and
+distributes complete skill categories across the two sidebar pages. The
+tables use standard LaTeX `tabular` and the
 `array` package included with the BasicTeX distribution used for development.
 
 ## Build

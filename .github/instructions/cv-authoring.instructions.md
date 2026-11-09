@@ -34,18 +34,24 @@ applyTo: "data/output/cv_output.md"
    consulting responsibilities, and other explicit requirements.
 2. Compare those needs with the complete supported competency inventory and
    the detailed experience in the source CVs.
-3. Order skill categories and skills by direct relevance, then by supported
-   transferable relevance. Use concise names and merge only genuinely related
-   items.
-4. Change category order, selection, and length for each target role. Do not
+3. Treat the source files as a knowledge base, not as a list of skills to copy
+   wholesale into the CV. For every candidate skill, classify its value for
+   this application as explicitly requested, closely related, relevant
+   supporting evidence, or unrelated/marginal. Include and prioritize the
+   first three groups; omit unrelated or merely marginal skills.
+4. Order the selected skill categories and skills by direct relevance, then
+   by supported transferable relevance. Use concise names and merge only
+   genuinely related items. Do not retain a skill simply because it appears
+   in the source inventory.
+5. Change category order, selection, and length for each target role. Do not
    reuse a fixed sidebar unchanged for every application.
-5. Always retain a distinct `Scientific & Laboratory Expertise` category
-   containing relevant, source-supported scientific and experimental skills.
-   Its detail may be compact for a non-scientific role, but do not drop the
-   category merely to save space.
-6. Preserve less-relevant competencies in the source inventory even when they
-   do not fit the tailored sidebar. Never add unsupported requirements such as
-   Kafka or Palantir Foundry as candidate skills.
+6. Always retain a distinct `Scientific & Laboratory Expertise` category
+   containing only relevant, source-supported scientific and experimental
+   skills. Its detail may be compact and lower priority for a non-scientific
+   role, but do not drop the category merely to save space.
+7. Preserve the complete inventory in its source files, not in every tailored
+   CV. Never add unsupported requirements such as Kafka or Palantir Foundry as
+   candidate skills.
 
 ## Experience-duration attribution
 

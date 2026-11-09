@@ -29,6 +29,9 @@ remain grounded in information the user actually provided.
   workflow.
 - Dynamically prioritize supported skills for the current job description and
   preserve a distinct scientific and laboratory expertise category.
+- Treat source files as a complete knowledge base, not a checklist: include
+  only skills explicitly requested, closely related, or useful supporting
+  evidence for the target role; omit unrelated or marginal items.
 - Attribute durations conservatively: explicit years take precedence; transfer
   them only to closely related skills supported by the source documents; never
   invent or inflate a duration.

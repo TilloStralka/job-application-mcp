@@ -22,11 +22,26 @@ career sources before editing:
 - the current `data/output/cv_output.md`
 
 Treat `cv_main.md` as the timeline authority. Use the job description to decide
-what supported evidence and skills to prioritise. Build the sidebar from the
-documented competency inventory for this specific job: category order, skill
-selection, grouping, and amount of detail should change with the role. Always
-keep a distinct `Scientific & Laboratory Expertise` category, even when its
-contents are compact.
+what supported evidence and skills to prioritise. Treat source files as a
+knowledge base, not as a checklist of content to copy into the CV. For each
+candidate skill, decide whether it is explicitly requested, closely related,
+relevant supporting evidence, or unrelated/marginal to this job. Prioritize
+the first three groups and omit unrelated or merely marginal skills. Build the
+sidebar from the selected evidence for this specific job: category order,
+skill selection, grouping, and amount of detail should change with the role.
+Always keep a distinct `Scientific & Laboratory Expertise` category, but
+include only relevant, source-supported skills there and keep it compact and
+lower priority for non-scientific roles.
+
+For the current Data Science Engineer/Analyst Aerospace posting, prioritize
+data engineering; cloud/data platforms; programming and databases; BI and
+supporting tools; data science and machine learning; consulting; then concise
+scientific/laboratory evidence. The posting explicitly requests Data
+Engineering/Data Science/Data Analysis, Python, Spark, PostgreSQL, data
+pipelines, transformations, analytics, dashboards, customer requirements
+work, and Big Data. It does not request Kafka or Palantir Foundry; do not
+present either as a candidate skill without source evidence. Omit marginal
+tools and unrelated specialist laboratory techniques from the sidebar.
 
 Apply the instructions' precedence and conservative transfer rules for
 experience durations. Before writing the final CV, inspect every selected

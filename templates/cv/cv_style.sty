@@ -11,9 +11,10 @@
 \geometry{
   a4paper,
   top=1.15cm,
-  bottom=1.15cm,
+  bottom=1.7cm,
   left=1.35cm,
-  right=1.35cm
+  right=1.35cm,
+  footskip=0.9cm
 }
 \setmainfont{Arial}
 \definecolor{CVAccent}{HTML}{176B70}
@@ -28,6 +29,19 @@
 \setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{3em}
 \setlength{\fboxsep}{5pt}
+
+\makeatletter
+\renewcommand{\ps@plain}{%
+  \let\@mkboth\@gobbletwo
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{%
+    \hfil{\color{CVMuted}\fontsize{8}{10}\selectfont\thepage}%
+    \hspace{0.25cm}}
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+\pagestyle{plain}
 
 \hypersetup{
   colorlinks=true,
@@ -46,16 +60,16 @@
   {\color{CVRule}\hrule height 1pt}
   \vspace{6pt}
 }
-\newcommand{\CVColumnStart}{\fontsize{8.8}{10.6}\selectfont}
-\newcommand{\CVMainStart}{\fontsize{10.5}{13}\selectfont}
+\newcommand{\CVColumnStart}{\fontsize{8.8}{11.4}\selectfont}
+\newcommand{\CVMainStart}{\fontsize{10.5}{13.8}\selectfont}
 \newcommand{\CVSection}[1]{%
-  \par\vspace{6pt}
+  \par\vspace{8pt}
   {\color{CVAccent}\bfseries\fontsize{12}{14}\selectfont #1\par}
-  \vspace{2pt}{\color{CVRule}\hrule height 0.5pt}
-  \vspace{4pt}
+  \vspace{3pt}{\color{CVRule}\hrule height 0.5pt}
+  \vspace{5pt}
 }
 \newcommand{\CVSkillsHeader}{%
-  \par\vspace{6pt}
+  \par\vspace{9pt}
   \noindent
   \begin{minipage}[b]{0.57\linewidth}
     {\color{CVAccent}\bfseries\fontsize{12}{14}\selectfont Core Skills}
@@ -64,7 +78,7 @@
     \raggedleft{\color{CVMuted}\bfseries\fontsize{7.2}{8.5}\selectfont
       \makebox[1.3cm][r]{\shortstack[r]{EXPERIENCE\\(YEARS)}}}
   \end{minipage}\par
-  \vspace{2pt}{\color{CVRule}\hrule height 0.5pt}\vspace{4pt}
+  \vspace{3pt}{\color{CVRule}\hrule height 0.5pt}\vspace{6pt}
 }
 \newcommand{\CVSkillsContinuation}{%
   \CVSection{Core Skills (continued)}
@@ -80,34 +94,34 @@
   \vspace{1.5pt}
 }
 \newcommand{\CVEntry}[1]{%
-  \par\vspace{7pt}{\color{CVText}\bfseries #1\par}
-  \vspace{1pt}
+  \par\vspace{8pt}{\color{CVText}\bfseries #1\par}
+  \vspace{3pt}
 }
 \newcommand{\CVDate}[1]{%
   {\color{CVMuted}\bfseries #1\par}
-  \vspace{2pt}
+  \vspace{3pt}
 }
 \newcommand{\CVEntryDivider}{%
-  \par\vspace{3pt}{\color{CVRule}\hrule height 0.35pt}\vspace{3pt}
+  \par\vspace{4.5pt}{\color{CVRule}\hrule height 0.35pt}\vspace{4.5pt}
 }
 \newcommand{\CVParagraph}[1]{%
-  \par\noindent #1\par\vspace{4pt}
+  \par\noindent #1\par\vspace{5pt}
 }
 \newcommand{\CVSkillCategory}[1]{%
-  \par\vspace{5pt}{\color{CVSidebarRule}\hrule height 0.45pt}
-  \vspace{4pt}{\color{CVAccent}\bfseries #1\par}
-  \vspace{2pt}
+  \par\vspace{8pt}{\color{CVSidebarRule}\hrule height 0.45pt}
+  \vspace{5pt}{\color{CVAccent}\bfseries #1\par}
+  \vspace{3pt}
 }
 \newenvironment{CVSkillTable}{%
-  \fontsize{8.5}{10.2}\selectfont
+  \fontsize{8.5}{11}\selectfont
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-1.3cm\relax}
       @{}>{\raggedleft\arraybackslash}p{1.3cm}@{}}
 }{%
   \end{tabular}\par
 }
-\newcommand{\CVSkillRow}[2]{#1 & #2\\[1.8pt]}
+\newcommand{\CVSkillRow}[2]{#1 & #2\\[2.5pt]}
 \newcommand{\CVSidebarLine}[1]{%
-  \par\noindent #1\par\vspace{3pt}
+  \par\noindent #1\par\vspace{4.5pt}
 }
 \newcommand{\CVPageLayout}[3][\textheight]{%
   \noindent
@@ -134,11 +148,11 @@
 \newenvironment{CVList}{%
   \begin{itemize}
   \setlength{\leftmargin}{1.25em}
-  \setlength{\itemsep}{2.5pt}
-  \setlength{\topsep}{3pt}
-  \setlength{\parsep}{0pt}
-  \setlength{\partopsep}{0pt}
+  \setlength{\itemsep}{3.5pt}
+  \setlength{\topsep}{4pt}
+  \setlength{\parsep}{1pt}
+  \setlength{\partopsep}{1pt}
 }{%
   \end{itemize}
-  \vspace{3pt}
+  \vspace{4pt}
 }
