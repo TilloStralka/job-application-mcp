@@ -1,10 +1,9 @@
 ---
+name: tailor-cv-to-job
 description: "Create or tailor the English CV to the current job description with evidence-based, dynamically prioritised skills and experience."
-name: "Tailor CV to Job"
+disable-model-invocation: true
 argument-hint: "Optionally state a target role or tailoring preference."
-agent: "agent"
 ---
-
 Create or update `data/output/cv_output.md` for the current target role.
 
 Follow [the CV authoring instructions](../instructions/cv-authoring.instructions.md).
