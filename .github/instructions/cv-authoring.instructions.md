@@ -26,7 +26,8 @@ applyTo: "data/output/cv_output.md"
 - Never invent a skill, technology, role, responsibility, achievement,
   qualification, or experience duration. Do not copy plus-sign ratings.
 - Keep the full competency inventory in its source file. The tailored CV
-  sidebar is a job-specific selection, not a replacement for that inventory.
+  skills list is a job-specific selection, not a replacement for that
+  inventory.
 
 ## Job-specific skill prioritisation
 
@@ -44,8 +45,8 @@ applyTo: "data/output/cv_output.md"
    genuinely related items. Do not retain a skill simply because it appears
    in the source inventory.
 5. Change category order, selection, and length for each target role. Do not
-   reuse a fixed sidebar unchanged for every application.
-6. Always retain a distinct `Scientific & Laboratory Expertise` category
+   reuse a fixed skills list unchanged for every application.
+6. Always retain a distinct scientific and laboratory expertise category
    containing only relevant, source-supported scientific and experimental
    skills. Its detail may be compact and lower priority for a non-scientific
    role, but do not drop the category merely to save space.
@@ -55,7 +56,7 @@ applyTo: "data/output/cv_output.md"
 
 ## Experience-duration attribution
 
-- Before writing the final CV, review every skill in every sidebar category and
+- Before writing the final CV, review every skill in every category and
   actively resolve each missing duration from the source evidence. Do not use
   an em dash merely because the source does not repeat the skill's exact name.
 - Apply this evidence hierarchy for each skill:
@@ -94,23 +95,25 @@ applyTo: "data/output/cv_output.md"
 - In the Markdown `Core Skills` section, write each entry as
   `- Skill or technology | N` using digits only for years, or
   `- Skill or technology | —` when no supported duration is available. The
-  renderer displays `EXPERIENCE` and `(YEARS)` on separate right-aligned lines
-  above the numeric column and prints only the number beside each skill.
+  single-column renderer displays the duration inline after each skill.
 
 ## Output
 
-- Keep the CV in professional English and tailor profile and experience
+- Write the CV in the language requested for the application; if no language
+  is specified, use the job posting's language. Tailor profile and experience
   emphasis to the target role without changing facts.
 - Use `## Contact` for separate contact lines, followed by `## Core Skills`
   with role-specific `###` skill categories.
 - Keep the skills free of Markdown tables and nested bullets: one
-  `Skill | duration` item per line. The PDF renderer lays these out as a
-  borderless two-column table.
+  `Skill | duration` item per line. The PDF renderer presents them as a simple
+  single-column bulleted list with the duration inline.
 - Leave professional-experience bullets intact where useful. Do not add a
-  duration disclaimer; the numeric values belong directly in the skills table.
+  duration disclaimer; the numeric values belong directly in the skills list.
 - Update only `data/output/cv_output.md` for CV content. Do not edit input
   sources or generated LaTeX/PDF files manually; run
   `python scripts/build_cv.py` to regenerate those artifacts.
+- Use a simple single-column layout throughout; do not place contact,
+  competencies, or other content in a sidebar or separate column.
 - Keep the Contact section compact, with inline green-highlighted links
   labeled LinkedIn, GitHub, and ORCID. Use the source LinkedIn and GitHub URLs
   and `https://orcid.org/0000-0002-7984-7399` for ORCID; show only the ORCID

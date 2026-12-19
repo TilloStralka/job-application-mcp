@@ -35,8 +35,9 @@ remain grounded in information the user actually provided.
 - Attribute durations conservatively: explicit years take precedence; transfer
   them only to closely related skills supported by the source documents; never
   invent or inflate a duration.
-- Keep the compact inline green Contact links and the two-line EXPERIENCE /
-  (YEARS) heading aligned over the existing right-aligned duration column.
+- Render the CV as a simple single-column document. Show supported skill
+  durations inline with each skill; do not use a sidebar or a separate
+  experience-duration column.
 - The Python PDF builder only renders `data/output/cv_output.md`; it does not
   perform semantic matching or decide which skills to include.
 

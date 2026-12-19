@@ -1,38 +1,14 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{cv_style}
 
-% ATS-oriented single-column template.
+% Simple single-column CV template.
 % Optional photograph: cv_photo.jpg in the same directory.
 % Compile with XeLaTeX or LuaLaTeX.
 
 \begin{document}
 
-\CVHeader{{{CV_TITLE}}}{{{CV_SUBTITLE}}}{{{CV_CONTACT}}}
+\CVName{{{CV_TITLE}}}
 
-\CVSection{Professional Profile}
-{{{PROFILE_CONTENT}}}
-
-\CVSection{Core Skills}
-{{{SKILLS_CONTENT}}}
-
-\CVSection{Professional Experience}
-{{{EXPERIENCE_PAGE_ONE}}}
-
-\newpage
-
-\CVSection{Professional Experience (continued)}
-{{{EXPERIENCE_PAGE_TWO}}}
-
-\CVSection{Education}
-{{{EDUCATION_CONTENT}}}
-
-\CVSection{Certifications}
-{{{CERTIFICATIONS_CONTENT}}}
-
-\CVSection{Additional Information}
-{{{ADDITIONAL_INFORMATION}}}
-
-\CVSection{Languages}
-{{{LANGUAGES_CONTENT}}}
+{{{CV_CONTENT}}}
 
 \end{document}

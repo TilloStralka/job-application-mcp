@@ -26,21 +26,12 @@ en dashes and typographic punctuation. The compiler can be overridden with
 `--compiler` or the `CV_LATEX_COMPILER` environment variable if you have a
 compatible XeLaTeX executable under a different name.
 
-The layout uses standard LaTeX `minipage` environments, so no `paracol`
-package is required. The 34% sidebar has a pale teal background and a wider
-gutter, with no vertical separator. Skill categories use borderless tables
-with left-aligned skills, right-aligned numeric durations, and dividers only
-between categories. `EXPERIENCE` and `(YEARS)` appear on separate,
-right-aligned lines directly above the numeric column. Contact links remain
-compact inline green-highlighted labels. The main column uses 10.5 pt body
-text with more generous baseline and block spacing. Page numbers are small,
-muted, and right-aligned within the text margins. The two-page content split
-follows complete experience entries rather than breaking an employer block
-across pages. Skill selection is performed interactively by Copilot using the
-job description; the renderer preserves the Markdown category order and
-distributes complete skill categories across the two sidebar pages. The
-tables use standard LaTeX `tabular` and the
-`array` package included with the BasicTeX distribution used for development.
+The output uses a simple single-column layout with standard page margins,
+clear section headings, compact contact details and ordinary bulleted lists.
+Skill durations appear inline after each skill; no sidebar or separate
+duration column is used. Page breaks are handled naturally by LaTeX. Skill
+selection and ordering are prepared interactively by Copilot from the job
+description; the renderer preserves the Markdown order.
 
 ## Build
 

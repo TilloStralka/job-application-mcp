@@ -13,7 +13,7 @@ sys.modules[SPEC.name] = build_cv
 SPEC.loader.exec_module(build_cv)
 
 
-def test_convert_markdown_places_sections_in_columns_and_escapes_text():
+def test_convert_markdown_renders_single_column_and_escapes_text():
     source = """# Name & 50% ready
 
 Contact [GitHub](https://example.test/a_b).
@@ -28,62 +28,43 @@ An *analyst* with $100 experience and a # focus.
 ### Example Role
 **2020–Present**
 """
-    template = (
-        r"\CVName{{{CV_TITLE}}}"
-        "\n{{CONTACT_CONTENT}}\n{{SIDEBAR_PAGE_ONE}}\n{{MAIN_PAGE_ONE}}"
-        "\n{{SIDEBAR_PAGE_TWO}}\n{{MAIN_PAGE_TWO}}\n"
-    )
+    template = r"\CVName{{{CV_TITLE}}}" + "\n{{{CV_CONTENT}}}\n"
 
     result = build_cv.convert_markdown(source, template)
 
     assert r"\CVName{Name \& 50\% ready}" in result
     assert r"\href{https://example.test/a\_b}{GitHub}" in result
     assert r"\CVContact{Contact" in result
-    assert r"\CVSkillsHeader" in result
-    assert result.count(r"\CVSkillsHeader") == 1
-    assert r"\CVSection{Professional Profile}" in result
+    assert r"\CVSection{Profil}" in result
+    assert r"\CVSection{Kernkompetenzen}" in result
+    assert r"\CVSection{Profil}" in result
     assert r"\CVSkillCategory{Data Engineering}" in result
-    assert r"\begin{CVSkillTable}" in result
-    assert r"\CVSkillRow{Python\_3}{3}" in result
+    assert r"\begin{CVSkillList}" in result
+    assert r"\CVSkillItem{Python\_3}{3 Jahre}" in result
     assert r"\textit{analyst}" in result
     assert r"\$100" in result
     assert r"\# focus" in result
     assert r"CO\textsubscript{2}" in build_cv.escape_latex("CO₂")
     assert r"\CVEntry{Example Role}" in result
     assert r"\CVDate{2020–Present}" in result
-    assert r"\item " not in result.split(r"\CVSection{Professional Profile}")[0]
+    assert r"\CVPageLayout" not in result
+    assert r"\begin{minipage}" not in result
     assert "{{" not in result
 
 
-def test_core_skills_split_balances_arbitrary_categories_without_repeated_headers():
-    sections = build_cv._parse_markdown(
-        """# Name
+def test_single_column_template_has_no_sidebar_or_fixed_page_split():
+    template = (SCRIPT.parents[1] / "templates/cv/main.tex").read_text(
+        encoding="utf-8"
+    )
+    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+        encoding="utf-8"
+    )
 
-## Core Skills
-### Cloud Platforms
-- Azure | 3
-
-### Scientific Analysis
-- Measurement data | 8
-
-### Programming
-- Python | 8
-
-### Data Engineering
-- ETL | 5
-"""
-    )[2]
-
-    first_page, second_page = build_cv._render_core_skills(sections)
-
-    assert "Cloud Platforms" in first_page
-    assert "Scientific Analysis" in first_page
-    assert "Programming" in second_page
-    assert "Data Engineering" in second_page
-    assert first_page.count("Experience (years)") == 0
-    assert second_page.count("Experience (years)") == 0
-    assert first_page.startswith(r"\CVSkillsHeader")
-    assert second_page.startswith(r"\CVSkillsContinuation")
+    assert "{{{CV_CONTENT}}}" in template
+    assert "CVPageLayout" not in template + style
+    assert "minipage" not in template + style
+    assert "CVSkillTable" not in style
+    assert r"\newenvironment{CVSkillList}" in style
 
 
 def test_core_skills_reject_non_numeric_experience_values():
@@ -166,13 +147,11 @@ def test_convert_actual_cv_source(tmp_path):
     rendered_path = tmp_path / "cv.tex"
     rendered_path.write_text(result, encoding="utf-8")
 
-    assert r"\CVSection{Professional Profile}" in result
-    assert r"\CVSkillsHeader" in result
-    assert r"\CVSkillsContinuation" in result
-    assert r"\CVSkillRow{ETL development}{5}" in result
-    assert r"\CVSkillRow{PostgreSQL}{3}" in result
-    assert r"\CVSkillRow{Microsoft Fabric}{3}" in result
-    assert result.count(r"\CVSkillsHeader") == 1
+    assert r"\CVSection{Profil}" in result
+    assert r"\CVSection{Kernkompetenzen}" in result
+    assert r"\CVSkillItem{ETL-Entwicklung}{5 Jahre}" in result
+    assert r"\CVSkillItem{PostgreSQL}{3 Jahre}" in result
+    assert r"\CVSkillItem{Microsoft Fabric}{3 Jahre}" in result
     assert result.count(r"\CVContactTitle") == 1
     assert (
         r"\href{https://www.linkedin.com/in/tillmannstralka}{LinkedIn}"
@@ -183,16 +162,16 @@ def test_convert_actual_cv_source(tmp_path):
         r"\href{https://orcid.org/0000-0002-7984-7399}{ORCID}" in result
     )
     assert "Experience durations above are self-reported" not in source
-    assert r"\CVSection{Professional Experience}" in result
-    assert r"\CVSection{Professional Experience (continued)}" in result
+    assert r"\CVSection{Berufserfahrung}" in result
+    assert r"\CVSection{Ausbildung}" in result
     category_order = [
         "Data Engineering",
-        "Cloud & Data Platforms",
-        "Programming & Databases",
-        "BI & Supporting Tools",
+        "Cloud & Datenplattformen",
+        "Programmierung & Datenbanken",
+        "BI & Reporting",
         "Data Science & Machine Learning",
-        "Consulting & Industry Experience",
-        "Scientific & Laboratory Expertise",
+        "Beratung & Zusammenarbeit",
+        "Wissenschaftliche & Labor-Expertise",
     ]
     positions = [
         result.index(
@@ -201,47 +180,35 @@ def test_convert_actual_cv_source(tmp_path):
         for category in category_order
     ]
     assert positions == sorted(positions)
-    page_one_sidebar = result.split(r"\CVSection{Professional Profile}", 1)[0]
-    page_two_sidebar = result.split(r"\CVSkillsContinuation", 1)[1].split(
-        r"\CVSection{Professional Experience (continued)}", 1
-    )[0]
-    for category in category_order[:4]:
+    for category in category_order:
         rendered_category = (
             r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
         )
-        assert rendered_category in page_one_sidebar
-        assert rendered_category not in page_two_sidebar
-    for category in category_order[4:]:
-        rendered_category = (
-            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
-        )
-        assert rendered_category in page_two_sidebar
-    sidebar_source = source.split("## Core Skills", 1)[1].split(
+        assert rendered_category in result
+    skills_source = source.split("## Core Skills", 1)[1].split(
         "## Professional Experience", 1
     )[0]
     for excluded_skill in (
         "Kafka",
         "Palantir Foundry",
-        "SAP BW",
         "LabVIEW",
         "Optical microscopy",
     ):
-        assert excluded_skill not in sidebar_source
+        assert excluded_skill not in skills_source
     assert "{{" not in result
     assert "TeX Gyre" not in result
+    assert r"\CVPageLayout" not in result
     assert rendered_path.is_file()
 
 
-def test_skill_experience_heading_is_two_lines_aligned_to_duration_column():
+def test_skill_duration_is_rendered_inline_without_a_duration_column():
     style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
         encoding="utf-8"
     )
-    header = style.split(r"\newcommand{\CVSkillsHeader}", maxsplit=1)[1]
-    header = header.split(r"\newcommand{\CVSkillsContinuation}", maxsplit=1)[0]
 
-    assert r"\makebox[1.3cm][r]" in header
-    assert r"\shortstack[r]{EXPERIENCE\\(YEARS)}" in header
-    assert "Experience (years)" not in header
+    assert r"\newcommand{\CVSkillItem}" in style
+    assert "EXPERIENCE" not in style
+    assert r"\makebox[1.3cm]" not in style
 
 
 def test_plain_page_numbers_are_muted_and_right_aligned():

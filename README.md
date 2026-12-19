@@ -72,7 +72,7 @@ the final CV:
   experience durations, specialisations, industry experience, certifications,
   and language information. Its plus-sign ratings are subjective and should
   not be copied into the CV. Explicit experience durations take priority.
-  Before saving the final CV, Copilot must check every sidebar skill for a
+  Before saving the final CV, Copilot must check every selected skill for a
   supportable duration, using this order: exact skill duration, directly
   related skill/technology duration, then the closest reasonable broader
   competency/category duration. A related skill need not have the same name,
@@ -107,14 +107,14 @@ the final CV:
   candidate has a requested skill.
 
 GitHub Copilot is used interactively to review these sources and prepare or
-update `data/output/cv_output.md`. Use the workspace prompt
-[`Tailor CV to Job`](./.github/prompts/tailor-cv.prompt.md); its detailed rules
+update `data/output/cv_output.md`. Use the workspace skill
+[`tailor-cv-to-job`](./.github/skills/tailor-cv-to-job/SKILL.md); detailed rules
 are in
 [`cv-authoring.instructions.md`](./.github/instructions/cv-authoring.instructions.md).
-The prompt requires job-specific skill selection, ordering, grouping, and
+The skill requires job-specific skill selection, ordering, grouping, and
 detail, reads the optional `additional_information.md` when present, and
-preserves a distinct Scientific & Laboratory Expertise category. Source files
-are a knowledge base, not a checklist: the tailored sidebar includes only
+preserves a distinct scientific and laboratory expertise category. Source
+files are a knowledge base, not a checklist: the tailored single-column skills list includes only
 skills explicitly requested, closely related, or useful supporting evidence
 for the target role, and omits unrelated or marginal items.
 The MCP does not perform this semantic prioritisation: it is an interactive
