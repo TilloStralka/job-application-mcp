@@ -1,0 +1,19 @@
+# Project workspace guidance
+
+## Local project documentation
+
+- Keep user-provided project context in `.project-notes/context.md`.
+- After each meaningful workspace task, append a dated entry to
+  `.project-notes/changes.md` describing what changed, why, and any checks run.
+  Include relevant file paths and note unfinished work or checks not run.
+- Read these local notes when starting work if they exist. They are intentionally
+  ignored by Git and should remain local. Avoid recording secrets or unnecessary
+  personal data.
+- Keep project context separate from the change history. Record only work actually
+  performed and distinguish user-provided context from verified repository facts.
+
+## Existing project guidance
+
+- Follow the relevant instructions in `.github/copilot-instructions.md` and
+  `.github/instructions/` for the work at hand.
+- Use `.venv/bin/python -m pytest` for the test suite when relevant.
