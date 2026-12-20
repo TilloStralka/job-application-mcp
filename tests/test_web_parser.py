@@ -18,7 +18,7 @@ JOB_HTML = """
     <meta property="og:title" content="Data Engineer at Example">
     <meta property="og:site_name" content="Example Company">
     <script type="application/ld+json">
-      {"@type":"JobPosting","title":"Data Engineer","jobLocation":{"address":{"addressLocality":"Berlin"}}}
+      {"@type":"JobPosting","title":"Data Engineer","hiringOrganization":{"name":"Example Company","url":"https://company.example.test"},"jobLocation":{"address":{"addressLocality":"Berlin"}}}
     </script>
   </head>
   <body>
@@ -46,6 +46,7 @@ def test_parse_job_page_returns_metadata_content_and_markdown():
     assert job.page_title == "Data Engineer at Example"
     assert job.job_title == "Data Engineer"
     assert job.company == "Example Company"
+    assert job.company_url == "https://company.example.test"
     assert job.location == "Berlin"
     assert job.retrieved_at == FETCHED_AT
     assert "Navigation links" not in job.text
@@ -62,7 +63,10 @@ def test_parse_job_page_returns_metadata_content_and_markdown():
 
 
 def test_fetch_job_description_uses_http_response(monkeypatch):
+    monkeypatch.setattr("job_application_mcp.modules.web.http.validate_public_url", lambda url: None)
     response = MagicMock()
+    response.is_redirect = False
+    response.content = JOB_HTML.encode()
     response.text = JOB_HTML
     response.url = JOB_URL
     response.raise_for_status.return_value = None
@@ -77,6 +81,7 @@ def test_fetch_job_description_uses_http_response(monkeypatch):
 
 
 def test_fetch_job_description_reports_http_errors(monkeypatch):
+    monkeypatch.setattr("job_application_mcp.modules.web.http.validate_public_url", lambda url: None)
     monkeypatch.setattr(
         "httpx.get",
         MagicMock(side_effect=httpx.ConnectError("connection refused")),
@@ -98,6 +103,19 @@ def test_parse_job_page_reports_empty_main_content():
 
     with pytest.raises(ValueError, match="keinen lesbaren"):
         parse_job_page(html, JOB_URL, FETCHED_AT)
+
+
+def test_standalone_paragraph_headings_are_recognized():
+    html = """<main><h1>Platform Engineer</h1>
+    <p>Meine Aufgaben</p><p>Build pipelines.</p>
+    <p>Meine Kompetenzen</p><p>Python experience.</p>
+    <p>Kein Muss, aber von Vorteil</p><p>Grid experience.</p></main>"""
+    job = parse_job_page(html, JOB_URL, FETCHED_AT)
+    assert job.sections == {
+        "tasks": "Build pipelines.",
+        "qualifications": "Python experience.",
+        "preferred": "Grid experience.",
+    }
 
 
 def test_read_job_url_saves_markdown_and_reports_summary(tmp_path, monkeypatch):

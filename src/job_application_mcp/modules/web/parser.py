@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup, Tag
 import httpx
 
+from job_application_mcp.modules.web.http import fetch_public_page
 from job_application_mcp.modules.web.models import JobDescription
 
 _MAIN_CONTENT_SELECTORS = (
@@ -40,12 +41,22 @@ _SECTION_PATTERNS = {
         r"stellenbeschreibung|job description"
     ),
     "qualifications": re.compile(
-        r"qualifications?|qualifikation(?:en)?|requirements?| dein profil|anforderungen|"
+        r"qualifications?|qualifikation(?:en)?|requirements?|dein profil|meine kompetenzen|anforderungen|"
         r"was bringst du mit|your profile|what you bring"
     ),
     "technologies": re.compile(
         r"technolog|tech stack|technical skills|technische kenntnisse"
     ),
+}
+_STANDALONE_HEADINGS = {
+    "meine aufgaben": "tasks",
+    "deine aufgaben": "tasks",
+    "responsibilities": "tasks",
+    "meine kompetenzen": "qualifications",
+    "dein profil": "qualifications",
+    "your profile": "qualifications",
+    "kein muss, aber von vorteil": "preferred",
+    "nice to have": "preferred",
 }
 
 
@@ -62,7 +73,7 @@ def parse_job_page(html: str, source_url: str, retrieved_at: str) -> JobDescript
         if job_title
         else _nonempty_string(job_posting.get("title")) if job_posting else None
     )
-    company = _meta_content(soup, "og:site_name") or (
+    company = (
         _organization_name(job_posting.get("hiringOrganization"))
         if job_posting
         else None
@@ -89,6 +100,8 @@ def parse_job_page(html: str, source_url: str, retrieved_at: str) -> JobDescript
         )
     if not page_title:
         page_title = job_title_text or ""
+    if not company:
+        company = _employer_from_text(text)
 
     return JobDescription(
         source_url=source_url,
@@ -98,6 +111,7 @@ def parse_job_page(html: str, source_url: str, retrieved_at: str) -> JobDescript
         content_markdown=markdown_body,
         job_title=job_title_text,
         company=company,
+        company_url=_organization_url(job_posting.get("hiringOrganization")) if job_posting else None,
         location=location,
         sections=sections,
     )
@@ -105,18 +119,8 @@ def parse_job_page(html: str, source_url: str, retrieved_at: str) -> JobDescript
 
 def fetch_job_description(url: str) -> JobDescription:
     """Fetch and parse a public HTTP(S) job posting."""
-    parsed_url = urlparse(url)
-    if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
-        raise ValueError("Bitte eine gültige öffentliche HTTP- oder HTTPS-URL angeben.")
-
     try:
-        response = httpx.get(
-            url,
-            follow_redirects=True,
-            timeout=20,
-            headers={"User-Agent": "job-application-mcp/0.1"},
-        )
-        response.raise_for_status()
+        response = fetch_public_page(url)
     except httpx.HTTPError as error:
         raise RuntimeError(
             f"Die Stellenanzeigen-URL konnte nicht abgerufen werden: {error}"
@@ -171,6 +175,13 @@ def _extract_content(content: Tag) -> tuple[str, str, dict[str, str]]:
         if not value or value in seen_blocks:
             continue
         seen_blocks.add(value)
+
+        standalone_section = _STANDALONE_HEADINGS.get(value.casefold().rstrip(":"))
+        if element.name == "p" and standalone_section:
+            plain_parts.append(value)
+            markdown_parts.append(f"## {value}")
+            active_section = standalone_section
+            continue
 
         if element.name in {"h1", "h2", "h3", "h4", "div"}:
             plain_parts.append(value)
@@ -236,6 +247,35 @@ def _organization_name(value: object) -> str | None:
             name = _organization_name(organization)
             if name:
                 return name
+    return None
+
+
+def _employer_from_text(text: str) -> str | None:
+    """Recognize explicitly labelled employers or an early legal company name."""
+    for line in text.splitlines()[:8]:
+        labelled = re.match(r"^(?:Arbeitgeber|Employer|Company|Unternehmen)\s*:\s*(.+)$", line, re.I)
+        if labelled:
+            return labelled.group(1).strip()[:150]
+        legal_name = re.match(
+            r"^(.{2,100}?\b(?:GmbH|AG|SE|Ltd\.?|Inc\.?|LLC))(?=\s|$|[–—,])",
+            line, re.I,
+        )
+        if legal_name:
+            return legal_name.group(1).strip()
+    return None
+
+
+def _organization_url(value: object) -> str | None:
+    """Use only the hiring organization's declared website."""
+    if isinstance(value, dict):
+        url = _nonempty_string(value.get("url"))
+        if url and urlparse(url).scheme in {"http", "https"} and urlparse(url).hostname:
+            return url
+    if isinstance(value, list):
+        for organization in value:
+            url = _organization_url(organization)
+            if url:
+                return url
     return None
 
 

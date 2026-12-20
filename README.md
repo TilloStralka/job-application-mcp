@@ -160,6 +160,33 @@ Start the stdio MCP server with:
 ```
 
 Configure an MCP client to launch that command from this project directory.
+The job URL is supplied at runtime as the `url` argument of `read_job_url`.
+It does not need to be added to the Python source or configuration.
+
+### Connect a local Codex client
+
+After installing the project in `.venv`, add the following to
+`~/.codex/config.toml`, replacing both paths with the absolute path to your
+checkout. A trusted project can also use `.codex/config.toml`.
+
+```toml
+[mcp_servers.job-application]
+command = "/absolute/path/to/job-application-mcp/.venv/bin/job-application-mcp"
+cwd = "/absolute/path/to/job-application-mcp"
+```
+
+The working directory determines where the server reads and writes `data/`.
+Restart or reload Codex and check the connection with `codex mcp list`.
+Open the checkout in Codex and ask, for example,
+“Import this job posting with the job-application MCP: <job URL>.”
+The client can ask for the URL when the request omits it. The server itself
+does not display a form or start a conversation. Importing writes to
+`data/input/job_description.md` and may overwrite existing files there.
+
+See the [Codex configuration reference](https://developers.openai.com/codex/config-reference/).
+
+### Available tools
+
 In Copilot, connect the MCP client to the stdio server and call:
 
 - For the CV workflow, ask Copilot to read `cv_main.md`,
@@ -182,6 +209,19 @@ In Copilot, connect the MCP client to the stdio server and call:
   `data/input/job_description.md`. The file contains the source URL, page
   title, retrieval timestamp, any reliably identified company and location,
   and the extracted job content. Unknown fields are marked as unknown.
+  When an employer can be identified, the tool searches Wikidata for a
+  matching organization and its listed website. It follows the linked German
+  or English Wikipedia article when available and attempts to write
+  `data/input/company_research.md`. An optional `company_url` overrides the
+  discovered or declared website.
+- `research_company` with a public `company_url` and optional
+  `company_name` and `job_url` to collect company source excerpts separately.
+  Use this when the posting has no company website metadata. The tool reads
+  the supplied page and up to three linked pages about the business, customers,
+  and careers. The job import includes a Kununu search link for manual review.
+  Kununu ratings are not retrieved automatically. Check source URLs and the
+  related job URL before using the file.
+  A failed or skipped import can leave an earlier research file in place.
 
 Place the CV and LinkedIn profile as PDF files in `data/input/`. Name the main
 CV PDF `cv_main.pdf` (matching ignores case). Other CV PDFs must contain `cv`
@@ -220,10 +260,18 @@ inventing missing details. It does not bypass access restrictions.
 
 The intended architecture is one MCP server with three modules for web and
 job import, local document import, and CV/PDF generation. An external LLM
-client coordinates them. Company research is planned for the web module,
-covering business areas, publicly documented customers, and evidence-based
-observations about company culture. LinkedIn profile recommendations are
-planned from the imported PDF.
+client coordinates them. The web module collects public company excerpts,
+Wikidata references and linked Wikipedia summaries. Ambiguous organization
+matches are left unresolved. Employer names, matching entity IDs and article
+titles are sent to Wikimedia.
+Set `WIKIMEDIA_USER_AGENT` to a descriptive agent string with your contact
+URL or email if you operate your own installation.
+The client can summarize business areas, documented customers and cultural
+signals from these sources, citing each source and marking uncertainty.
+The tool does not infer a company's culture or verify ownership of a website.
+Kununu restricts automated access, so the generated search link is intended
+for manual review. [Kununu terms](https://www.kununu.com/de/info/agb)
+LinkedIn profile recommendations are planned from the imported PDF.
 
 The planned CV workflow prefers two pages when relevant content supports
 them and allows one page or both variants. The layout is single-column with
@@ -234,7 +282,7 @@ review checks the rendered pages. The client works autonomously and reports
 its content and layout decisions at the end.
 
 The current build supports Markdown-to-LaTeX/PDF conversion. The iterative
-layout checks, company research, and LinkedIn recommendations described
+layout checks and LinkedIn recommendations described
 above remain to be implemented.
 
 ## Privacy model

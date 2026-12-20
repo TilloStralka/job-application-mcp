@@ -17,3 +17,11 @@
 - Follow the relevant instructions in `.github/copilot-instructions.md` and
   `.github/instructions/` for the work at hand.
 - Use `.venv/bin/python -m pytest` for the test suite when relevant.
+
+## Job application workflow
+
+- When asked to import or tailor a job application and no job URL is provided,
+  ask for the URL unless it is already available in the conversation.
+- Use `read_job_url` with the supplied URL when the MCP server is connected.
+  Check existing input files before overwriting them. Verify that
+  `company_research.md` belongs to the current posting.

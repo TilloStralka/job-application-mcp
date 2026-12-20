@@ -11,6 +11,7 @@ def test_server_exposes_three_modules_tools():
     registered = asyncio.run(server.mcp.list_tools())
     assert {tool.name for tool in registered} == {
         "read_job_url",
+        "research_company",
         "parse_cv",
         "save_cv_markdown",
         "save_linkedin_markdown",

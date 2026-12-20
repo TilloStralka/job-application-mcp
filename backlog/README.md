@@ -12,7 +12,9 @@ input validation when defining the new workflow.
 
 ## Planned work
 
-- Web module: public company research with source attribution.
+- Web module: improve employer disambiguation and independent source discovery
+  when job postings lack organization metadata. Review Kununu manually unless
+  an authorized integration becomes available.
 - Documents module: evidence-based LinkedIn improvement recommendations
   prepared by the external LLM from the imported profile.
 - CV module: technical PDF layout checks, iterative rendering, one- and
