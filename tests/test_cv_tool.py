@@ -2,14 +2,14 @@
 
 import pytest
 
-from job_application_mcp.models.cv import CVDocument
-from job_application_mcp.tools.cv import parse_cv, save_cv_markdown
+from job_application_mcp.modules.documents.cv_models import CVDocument
+from job_application_mcp.modules.documents.cv_tools import parse_cv, save_cv_markdown
 
 
 def test_save_cv_markdown_writes_parser_result(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
-        "job_application_mcp.tools.cv.parse_cv_pdf",
+        "job_application_mcp.modules.documents.cv_tools.parse_cv_pdf",
         lambda _: CVDocument(
             text="Synthetic test content",
             markdown="# CV\n\nSynthetic test content",
@@ -43,7 +43,7 @@ def test_save_cv_markdown_discovers_pdf_when_path_is_omitted(tmp_path, monkeypat
         source_path.touch()
     parsed_paths = []
     monkeypatch.setattr(
-        "job_application_mcp.tools.cv.parse_cv_pdf",
+        "job_application_mcp.modules.documents.cv_tools.parse_cv_pdf",
         lambda path: (
             parsed_paths.append(path)
             or CVDocument(
@@ -92,7 +92,7 @@ def test_parse_cv_defaults_to_named_main_pdf(tmp_path, monkeypatch):
     (input_dir / "Second_CV.pdf").touch()
     parsed_paths = []
     monkeypatch.setattr(
-        "job_application_mcp.tools.cv.parse_cv_pdf",
+        "job_application_mcp.modules.documents.cv_tools.parse_cv_pdf",
         lambda path: (
             parsed_paths.append(path)
             or CVDocument(text="main", markdown="# Main CV", page_count=1)

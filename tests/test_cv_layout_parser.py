@@ -3,7 +3,7 @@
 from collections import Counter
 import re
 
-from job_application_mcp.parsers.pdf import parse_cv_word_pages
+from job_application_mcp.modules.documents.pdf import parse_cv_word_pages
 
 
 def _add_line(words, text, x, y, *, block=0, line=0):

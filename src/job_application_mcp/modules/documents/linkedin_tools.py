@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from job_application_mcp.parsers.pdf import find_pdf_by_name
-from job_application_mcp.parsers.linkedin_pdf import parse_linkedin_pdf
+from job_application_mcp.modules.documents.pdf import find_pdf_by_name
+from job_application_mcp.modules.documents.linkedin_pdf import parse_linkedin_pdf
 
 
 def save_linkedin_markdown(pdf_path: str | None = None) -> str:

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from job_application_mcp.parsers.web import fetch_job_description
+from job_application_mcp.modules.web.parser import fetch_job_description
 
 
 def read_job_url(url: str) -> str:

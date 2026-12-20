@@ -1,16 +1,10 @@
 """Tests for safe conversion of the CV's supported Markdown to LaTeX."""
 
-import importlib.util
 from pathlib import Path
-import sys
 
+from job_application_mcp.modules.cv import build as build_cv
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/build_cv.py"
-SPEC = importlib.util.spec_from_file_location("build_cv", SCRIPT)
-assert SPEC is not None and SPEC.loader is not None
-build_cv = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = build_cv
-SPEC.loader.exec_module(build_cv)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_convert_markdown_renders_single_column_and_escapes_text():
@@ -53,10 +47,10 @@ An *analyst* with $100 experience and a # focus.
 
 
 def test_single_column_template_has_no_sidebar_or_fixed_page_split():
-    template = (SCRIPT.parents[1] / "templates/cv/main.tex").read_text(
+    template = (ROOT / "templates/cv/main.tex").read_text(
         encoding="utf-8"
     )
-    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+    style = (ROOT / "templates/cv/cv_style.sty").read_text(
         encoding="utf-8"
     )
 
@@ -135,74 +129,35 @@ def test_missing_latex_package_diagnostic_names_manual_install_command(
         raise AssertionError("Expected missing package to fail compilation")
 
 
-def test_convert_actual_cv_source(tmp_path):
-    source = (SCRIPT.parents[1] / "data/output/cv_output.md").read_text(
-        encoding="utf-8"
-    )
-    template = (SCRIPT.parents[1] / "templates/cv/main.tex").read_text(
-        encoding="utf-8"
-    )
+def test_convert_synthetic_cv_source():
+    source = """# Example Candidate
 
+[LinkedIn](https://example.test/profile)
+
+## Core Skills
+### Data Engineering
+- Python | 3
+
+### Scientific & Laboratory Expertise
+- Measurement analysis | 5
+
+## Professional Experience
+### Example Role
+**2020–Present**
+"""
+    template = (ROOT / "templates/cv/main.tex").read_text(encoding="utf-8")
     result = build_cv.convert_markdown(source, template)
-    rendered_path = tmp_path / "cv.tex"
-    rendered_path.write_text(result, encoding="utf-8")
 
-    assert r"\CVSection{Profil}" in result
-    assert r"\CVSection{Kernkompetenzen}" in result
-    assert r"\CVSkillItem{ETL-Entwicklung}{5 Jahre}" in result
-    assert r"\CVSkillItem{PostgreSQL}{3 Jahre}" in result
-    assert r"\CVSkillItem{Microsoft Fabric}{3 Jahre}" in result
-    assert result.count(r"\CVContactTitle") == 1
-    assert (
-        r"\href{https://www.linkedin.com/in/tillmannstralka}{LinkedIn}"
-        in result
-    )
-    assert r"\href{https://github.com/TilloStralka}{GitHub}" in result
-    assert (
-        r"\href{https://orcid.org/0000-0002-7984-7399}{ORCID}" in result
-    )
-    assert "Experience durations above are self-reported" not in source
-    assert r"\CVSection{Berufserfahrung}" in result
-    assert r"\CVSection{Ausbildung}" in result
-    category_order = [
-        "Data Engineering",
-        "Cloud & Datenplattformen",
-        "Programmierung & Datenbanken",
-        "BI & Reporting",
-        "Data Science & Machine Learning",
-        "Beratung & Zusammenarbeit",
-        "Wissenschaftliche & Labor-Expertise",
-    ]
-    positions = [
-        result.index(
-            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
-        )
-        for category in category_order
-    ]
-    assert positions == sorted(positions)
-    for category in category_order:
-        rendered_category = (
-            r"\CVSkillCategory{" + build_cv._inline_markdown(category) + "}"
-        )
-        assert rendered_category in result
-    skills_source = source.split("## Core Skills", 1)[1].split(
-        "## Professional Experience", 1
-    )[0]
-    for excluded_skill in (
-        "Kafka",
-        "Palantir Foundry",
-        "LabVIEW",
-        "Optical microscopy",
-    ):
-        assert excluded_skill not in skills_source
+    assert r"\href{https://example.test/profile}{LinkedIn}" in result
+    assert r"\CVSkillItem{Python}{3 Jahre}" in result
+    assert r"\CVSkillCategory{Data Engineering}" in result
+    assert result.index("Data Engineering") < result.index("Scientific")
     assert "{{" not in result
-    assert "TeX Gyre" not in result
     assert r"\CVPageLayout" not in result
-    assert rendered_path.is_file()
 
 
 def test_skill_duration_is_rendered_inline_without_a_duration_column():
-    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+    style = (ROOT / "templates/cv/cv_style.sty").read_text(
         encoding="utf-8"
     )
 
@@ -212,7 +167,7 @@ def test_skill_duration_is_rendered_inline_without_a_duration_column():
 
 
 def test_plain_page_numbers_are_muted_and_right_aligned():
-    style = (SCRIPT.parents[1] / "templates/cv/cv_style.sty").read_text(
+    style = (ROOT / "templates/cv/cv_style.sty").read_text(
         encoding="utf-8"
     )
 

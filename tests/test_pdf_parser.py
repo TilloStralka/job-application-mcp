@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 
 import pymupdf
 
-from job_application_mcp.parsers.pdf import parse_cv_pdf
-from job_application_mcp.parsers.linkedin_pdf import parse_linkedin_pdf
+from job_application_mcp.modules.documents.pdf import parse_cv_pdf
+from job_application_mcp.modules.documents.linkedin_pdf import parse_linkedin_pdf
 
 
 def _page_words(lines):

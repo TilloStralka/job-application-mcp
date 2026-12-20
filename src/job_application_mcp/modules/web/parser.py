@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup, Tag
 import httpx
 
-from job_application_mcp.models.job import JobDescription
+from job_application_mcp.modules.web.models import JobDescription
 
 _MAIN_CONTENT_SELECTORS = (
     ".description-widget",

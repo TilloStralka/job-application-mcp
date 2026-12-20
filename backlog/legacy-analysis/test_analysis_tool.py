@@ -2,7 +2,7 @@
 
 import pytest
 
-from job_application_mcp.tools.analysis import check_analysis_inputs
+from analysis import check_analysis_inputs
 
 
 def test_check_analysis_inputs_confirms_files_without_reading_or_writing(

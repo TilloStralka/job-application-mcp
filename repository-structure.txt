@@ -1,38 +1,16 @@
-Repository-Struktur
-Root: /Users/tillo/Repositorys/job-application-mcp
+Repository structure
 
-.
-├── .github/
-│   └── copilot-instructions.md
-├── .gitignore
-├── LICENSE
-├── README.md
-├── prompts/
-│   └── .gitkeep
-├── pyproject.toml
-├── repository-structure.txt
-├── src/
-│   └── job_application_mcp/
-│       ├── __init__.py
-│       ├── models/
-│       │   ├── __init__.py
-│       │   ├── cv.py
-│       │   ├── job.py
-│       │   └── linkedin.py
-│       ├── parsers/
-│       │   ├── __init__.py
-│       │   ├── pdf.py
-│       │   └── web.py
-│       ├── server.py
-│       └── tools/
-│           ├── __init__.py
-│           ├── analysis.py
-│           ├── cv.py
-│           ├── linkedin.py
-│           └── web.py
-└── tests/
-    └── test_pdf_parser.py
+src/job_application_mcp/
+  server.py                 MCP entry point and module registration
+  modules/
+    web/                    Job URL import, parser, and model
+    documents/              CV and LinkedIn PDF import and models
+    cv/                     Markdown-to-LaTeX/PDF build and MCP tool
+scripts/build_cv.py          CLI entry point for the shared CV build
+templates/cv/                LaTeX template and style
+tests/                       Automated tests
+backlog/                     Deferred work and archived code
+.github/                     Copilot instructions and skills
+data/                        Local input, processed, and output files
 
-Hinweis:
-Lokale/ignorierte Inhalte wie .venv/, .pytest_cache/, Python-Caches und
-data/ (einschliesslich lokaler CV-Dateien) sind nicht aufgeführt.
+Local environments, caches, personal data, and .project-notes/ are omitted.

@@ -5,13 +5,15 @@ LinkedIn profile to a public job description. It is designed to identify
 evidence-backed strengths, gaps, and improvement opportunities without
 inventing a user's experience or qualifications.
 
-## Intended architecture
+## Architecture
 
-- `parsers/` contains reusable PDF and webpage extraction logic.
-- `models/` contains structured representations of CV, LinkedIn, and job data.
-- `tools/` contains business capabilities that can be tested independently.
-- `server.py` exposes those capabilities over the MCP protocol with thin tool
-  wrappers.
+The server exposes three modules under `src/job_application_mcp/modules/`.
+
+- `web/` imports public job URLs using HTTPX and Beautiful Soup.
+- `documents/` extracts local CV and LinkedIn PDFs into Markdown.
+- `cv/` renders the prepared CV Markdown through LaTeX to PDF.
+- `server.py` registers the modules' tools with MCP.
+- `backlog/` at the repository root holds deferred work and archived code.
 - `data/` is reserved for local input, processed, and output files and is
   excluded from Git.
 
@@ -24,11 +26,8 @@ LLM-based analysis or generate analysis reports.
 
 The MCP server currently provides:
 
-- `check_analysis_inputs`: verify that the legacy
-  `data/input/cv.md`, `data/input/job_description.md`, and
-  `data/input/linkedin_profile.md` files exist. It does not inspect
-  `cv_main.md`, `other_input.md`, or numbered CV files, read file contents,
-  analyze them, or create reports.
+- `build_cv_pdf`: render `data/output/cv_output.md` to LaTeX and PDF using
+  XeLaTeX. The CLI remains available via `scripts/build_cv.py`.
 - `parse_cv`: extract the named main CV PDF and return its text as Markdown.
   When no path is provided, it selects `cv_main.pdf`, case-insensitively.
 - `save_cv_markdown`: when called without a path, convert `cv_main.pdf` to
@@ -163,8 +162,7 @@ Start the stdio MCP server with:
 Configure an MCP client to launch that command from this project directory.
 In Copilot, connect the MCP client to the stdio server and call:
 
-- `check_analysis_inputs` only for the legacy `cv.md` workflow described
-  above. For the manual CV workflow, ask Copilot to read `cv_main.md`,
+- For the CV workflow, ask Copilot to read `cv_main.md`,
   `other_input.md`, relevant numbered CV files, `linkedin_profile.md`, and
   `job_description.md`, then prepare or update `data/output/cv_output.md`
   using the source hierarchy in "CV sources and preparation". For semantic
@@ -196,10 +194,48 @@ The converter handles common English and German headings, groups experience
 content using page layout and date cues, and reports missing or uncertain
 sections. PDFs with different layouts may still need manual review.
 
+### Export your LinkedIn profile as a PDF
+
+1. Open LinkedIn in a desktop browser and select **Me → View Profile**
+   (German: **Für Sie → Profil anzeigen**).
+2. In the profile introduction, select **Resources** or **More**
+   (German: **Ressourcen** or **Mehr**).
+3. Select **Save to PDF** (**Als PDF speichern**).
+4. Save the file as `data/input/linkedin_profile.pdf` and run
+   `save_linkedin_markdown` through the MCP client.
+
+LinkedIn notes that this option may not be available to everyone and that
+English profile language is needed for reliable rendering. Check the exported
+PDF for missing or incorrectly rendered text. The mobile app does not offer
+this export. See [LinkedIn Help](https://www.linkedin.com/help/linkedin/answer/a541960/).
+
+### Job URL import
+
 The webpage parser uses the page's semantic main/article or job-content area.
 Pages that require JavaScript, block access, or expose no identifiable main
 content may not be extractable; the parser reports these cases rather than
 inventing missing details. It does not bypass access restrictions.
+
+## Planned workflow
+
+The intended architecture is one MCP server with three modules for web and
+job import, local document import, and CV/PDF generation. An external LLM
+client coordinates them. Company research is planned for the web module,
+covering business areas, publicly documented customers, and evidence-based
+observations about company culture. LinkedIn profile recommendations are
+planned from the imported PDF.
+
+The planned CV workflow prefers two pages when relevant content supports
+them and allows one page or both variants. The layout is single-column with
+clickable contact links. The client may shorten supported content and reorder
+skill groups to fit the role. During rendering iterations, technical checks
+such as page count and overflow warnings keep token use low. A final visual
+review checks the rendered pages. The client works autonomously and reports
+its content and layout decisions at the end.
+
+The current build supports Markdown-to-LaTeX/PDF conversion. The iterative
+layout checks, company research, and LinkedIn recommendations described
+above remain to be implemented.
 
 ## Privacy model
 

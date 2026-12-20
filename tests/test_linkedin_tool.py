@@ -1,7 +1,7 @@
 """Tests for extracting synthetic LinkedIn PDF content."""
 
-from job_application_mcp.models.linkedin import LinkedInDocument
-from job_application_mcp.tools.linkedin import save_linkedin_markdown
+from job_application_mcp.modules.documents.linkedin_models import LinkedInDocument
+from job_application_mcp.modules.documents.linkedin_tools import save_linkedin_markdown
 
 
 def test_save_linkedin_markdown_discovers_pdf_and_writes_output(
@@ -13,7 +13,7 @@ def test_save_linkedin_markdown_discovers_pdf_and_writes_output(
     source_path.touch()
     parsed_paths = []
     monkeypatch.setattr(
-        "job_application_mcp.tools.linkedin.parse_linkedin_pdf",
+        "job_application_mcp.modules.documents.linkedin_tools.parse_linkedin_pdf",
         lambda path: (
             parsed_paths.append(path)
             or LinkedInDocument(

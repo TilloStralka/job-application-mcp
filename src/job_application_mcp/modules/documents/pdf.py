@@ -8,7 +8,7 @@ from typing import Iterable
 
 import pymupdf
 
-from job_application_mcp.models.cv import CVDocument
+from job_application_mcp.modules.documents.cv_models import CVDocument
 
 
 def find_pdf_by_name(directory: Path, keyword: str) -> Path:

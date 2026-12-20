@@ -5,9 +5,9 @@ from unittest.mock import MagicMock
 import httpx
 import pytest
 
-from job_application_mcp.parsers.web import fetch_job_description, parse_job_page
-from job_application_mcp.tools.web import read_job_url
-from job_application_mcp.models.job import JobDescription
+from job_application_mcp.modules.web.parser import fetch_job_description, parse_job_page
+from job_application_mcp.modules.web.tools import read_job_url
+from job_application_mcp.modules.web.models import JobDescription
 
 JOB_URL = "https://jobs.example.test/data-engineer"
 FETCHED_AT = "2026-10-17T10:00:00+00:00"
@@ -111,7 +111,7 @@ def test_read_job_url_saves_markdown_and_reports_summary(tmp_path, monkeypatch):
         sections={"tasks": "Synthetic task"},
     )
     monkeypatch.setattr(
-        "job_application_mcp.tools.web.fetch_job_description",
+        "job_application_mcp.modules.web.tools.fetch_job_description",
         lambda url: job,
     )
 

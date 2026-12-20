@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from job_application_mcp.parsers.pdf import (
+from job_application_mcp.modules.documents.pdf import (
     find_cv_pdfs,
     find_pdf_by_name,
     parse_cv_pdf,

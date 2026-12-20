@@ -1,2 +1,0 @@
-"""Structured domain models."""
-

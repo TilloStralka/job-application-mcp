@@ -8,7 +8,7 @@ from typing import Iterable
 
 import pymupdf
 
-from job_application_mcp.models.linkedin import LinkedInDocument
+from job_application_mcp.modules.documents.linkedin_models import LinkedInDocument
 
 _SECTION_NAMES = {
     "profile": "Profil und berufliche Position",

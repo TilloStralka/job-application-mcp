@@ -1,0 +1,20 @@
+# Backlog
+
+This directory is outside the runtime package. Archived code is retained for
+reference and is not registered as an MCP tool or included in the test suite.
+
+## Legacy analysis
+
+`legacy-analysis/` contains the former `check_analysis_inputs` tool and its
+test. It checks the legacy `cv.md` workflow and does not analyze content.
+The current workflow uses `cv_main.md` and supplementary sources. Revisit
+input validation when defining the new workflow.
+
+## Planned work
+
+- Web module: public company research with source attribution.
+- Documents module: evidence-based LinkedIn improvement recommendations
+  prepared by the external LLM from the imported profile.
+- CV module: technical PDF layout checks, iterative rendering, one- and
+  two-page variants, and final visual review.
+- Add path and network restrictions and tests as the tools expand.

@@ -1,6 +1,6 @@
 """Layout-aware LinkedIn PDF parser tests using synthetic word coordinates."""
 
-from job_application_mcp.parsers.linkedin_pdf import parse_linkedin_word_pages
+from job_application_mcp.modules.documents.linkedin_pdf import parse_linkedin_word_pages
 
 
 def _add_line(words, text, x, y, *, block=0, line=0):

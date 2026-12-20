@@ -12,6 +12,9 @@ remain grounded in information the user actually provided.
   modules.
 - Keep MCP server and tool definitions thin; tools should validate inputs,
   call business logic, and return results.
+- Organize code under `src/job_application_mcp/modules/` by `web`,
+  `documents`, and `cv`. Keep deferred work in the root `backlog/` outside
+  the runtime package.
 - The planned flow is CV PDF and LinkedIn profile input plus a public job
   description, followed by comparison and evidence-based recommendations.
 - The MCP parses CV and LinkedIn profile PDFs into local Markdown and reads
@@ -48,7 +51,7 @@ remain grounded in information the user actually provided.
 - pip for installing the project and its dependencies into `.venv`
 - MCP Python SDK for the server and tools
 - PyMuPDF for PDF text extraction
-- `httpx` and BeautifulSoup for future public-webpage parsing
+- `httpx` and BeautifulSoup for public-webpage parsing
 - `pytest` for tests
 
 Avoid unnecessary dependencies and keep the MCP-specific code thin.
