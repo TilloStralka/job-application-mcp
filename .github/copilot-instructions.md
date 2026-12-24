@@ -25,6 +25,10 @@ remain grounded in information the user actually provided.
   public job URLs into local Markdown. This is local PDF text extraction, not
   LinkedIn scraping. Semantic comparison and job-specific CV generation are
   interactive Copilot workflows, not MCP LLM features.
+- For LinkedIn recommendations use the
+  [review prompt](./prompts/review-linkedin-profile.prompt.md) and
+  [review instructions](./instructions/linkedin-review.instructions.md).
+  The client writes the recommendations after reviewing the source evidence.
 
 ## CV authoring
 
@@ -65,6 +69,8 @@ Avoid unnecessary dependencies and keep the MCP-specific code thin.
 - Never fabricate experience, skills, qualifications, employers, technologies,
   or achievements.
 - Treat CVs, LinkedIn data, and generated profile content as sensitive.
+- Document import tools protect existing Markdown. Enable `overwrite` only
+  when the user has authorized replacing the existing files.
 - Keep `data/input/`, `data/processed/`, and `data/output/` out of Git.
 - Never add real personal data, credentials, or API keys to source, tests, or
   fixtures.

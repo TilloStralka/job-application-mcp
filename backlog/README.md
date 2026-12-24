@@ -15,8 +15,8 @@ input validation when defining the new workflow.
 - Web module: improve employer disambiguation and independent source discovery
   when job postings lack organization metadata. Review Kununu manually unless
   an authorized integration becomes available.
-- Documents module: evidence-based LinkedIn improvement recommendations
-  prepared by the external LLM from the imported profile.
+- Documents module: evaluate LinkedIn recommendation quality with real,
+  user-approved source material in an LLM client.
 - CV module: technical PDF layout checks, iterative rendering, one- and
   two-page variants, and final visual review.
 - Add path and network restrictions and tests as the tools expand.
