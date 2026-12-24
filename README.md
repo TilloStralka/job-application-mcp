@@ -28,6 +28,10 @@ The MCP server currently provides:
 
 - `build_cv_pdf`: render `data/output/cv_output.md` to LaTeX and PDF using
   XeLaTeX. The CLI remains available via `scripts/build_cv.py`.
+- `check_cv_layout`: render the CV and return compact technical diagnostics.
+  Set `target_pages` to 1 or 2 (default 2). Set `variant=true` to render
+  the separately prepared `cv_output_1page.md` or `cv_output_2page.md`
+  in `data/output/` without replacing the master CV.
 - `parse_cv`: extract the named main CV PDF and return its text as Markdown.
   When no path is provided, it selects `cv_main.pdf`, case-insensitively.
 - `save_cv_markdown`: when called without a path, convert `cv_main.pdf` to
@@ -294,8 +298,14 @@ such as page count and overflow warnings keep token use low. A final visual
 review checks the rendered pages. The client works autonomously and reports
 its content and layout decisions at the end.
 
-The current build supports Markdown-to-LaTeX/PDF conversion. Iterative layout
-checks remain to be implemented.
+Call `check_cv_layout` after preparing the Markdown. The report includes
+page count, LaTeX overfull boxes and counts of words outside the template's
+content bounds. It contains no CV text or page images. These checks are
+heuristics and cannot detect all overlaps or judge readability. The client
+should adjust supported content and retry up to three times, then inspect
+the final PDF visually. For both variants, prepare each Markdown file and
+check each separately. Report unresolved issues and the reasons for content
+and grouping decisions.
 
 ## Privacy model
 

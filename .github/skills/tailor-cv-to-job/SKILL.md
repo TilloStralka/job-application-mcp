@@ -78,4 +78,6 @@ Do not modify source files or analysis reports, and do not generate
 recommendation reports. Update the LaTeX template/style or renderer only when
 needed to preserve the required single-column CV layout. After editing, check
 that the skills reflect this job description, all claims have source evidence,
-and the CV still builds with `python scripts/build_cv.py`.
+and the CV still builds. Follow the layout verification procedure in the
+CV authoring instructions. Use `check_cv_layout` for compact technical
+reports during iteration and visually inspect the final PDF pages.
