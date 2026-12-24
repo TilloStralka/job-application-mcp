@@ -25,3 +25,13 @@
 - Use `read_job_url` with the supplied URL when the MCP server is connected.
   Check existing input files before overwriting them. Verify that
   `company_research.md` belongs to the current posting.
+
+## LinkedIn reviews
+
+- For LinkedIn improvement requests, use `prepare_linkedin_review` when
+  connected and follow `.github/instructions/linkedin-review.instructions.md`.
+- Save the client's evidence-based recommendations with
+  `save_linkedin_recommendations`. Ask before replacing an existing review.
+  Never change the LinkedIn account or original source files.
+- CV and LinkedIn imports protect existing Markdown by default. Enable
+  `overwrite` only with the user's authorization.

@@ -42,9 +42,9 @@ The MCP server currently provides:
 - `read_job_url`: retrieve a public job posting and save its extracted content
   and source metadata to `data/input/job_description.md`.
 
-LinkedIn profile scraping, ATS analysis, recommendations, and automatic text
-editing are not implemented. Semantic profile/job analysis is performed
-interactively by Copilot, not by the MCP server. The LinkedIn PDF converter
+LinkedIn scraping and automatic account editing are not implemented.
+Semantic profile/job analysis and recommendations are prepared interactively
+by the LLM client using the review tools. The LinkedIn PDF converter
 uses word coordinates to separate columns and organize
 recognizable profile headings. It preserves original wording, but does not
 reliably distinguish employer, title, and location fields. Recognized
@@ -201,10 +201,18 @@ In Copilot, connect the MCP client to the stdio server and call:
 - `save_cv_markdown` with no path to convert `cv_main.pdf` and all other CV
   PDFs in `data/input/` to `cv_main.md`, `cv_1.md`, `cv_2.md`, and so on. An
   explicit PDF path retains the single-file `data/input/cv.md` behavior.
+  Existing Markdown files are protected unless `overwrite=true` is supplied.
 - `save_linkedin_markdown` with an optional local PDF path to write
   `data/input/linkedin_profile.md`. If omitted, it searches `data/input/` for
-  a single PDF with `linkedin` in its filename. This overwrites an existing
-  `linkedin_profile.md`.
+  a single PDF with `linkedin` in its filename. Set `overwrite=true` to
+  replace an existing `linkedin_profile.md` after reviewing it.
+- `prepare_linkedin_review` returns the imported profile, main CV, available
+  supplementary sources and review instructions to the LLM client. A job
+  description is optional for general reviews. Ask the client to draft
+  evidence-based suggestions for the headline, About, experience and skills.
+- `save_linkedin_recommendations` saves the client's Markdown to
+  `data/output/linkedin_recommendations.md`. Existing reviews are protected
+  unless `overwrite` is explicitly enabled.
 - `read_job_url` with the public job posting URL to write
   `data/input/job_description.md`. The file contains the source URL, page
   title, retrieval timestamp, any reliably identified company and location,
@@ -227,12 +235,16 @@ Place the CV and LinkedIn profile as PDF files in `data/input/`. Name the main
 CV PDF `cv_main.pdf` (matching ignores case). Other CV PDFs must contain `cv`
 in their filename and are converted to numbered Markdown files. The LinkedIn
 PDF's filename must contain `linkedin`; matching ignores case and requires
-exactly one matching PDF. The LinkedIn conversion overwrites
-`data/input/linkedin_profile.md`, so keep the source PDF as the original and
-re-run the tool when you want to regenerate the Markdown.
+exactly one matching PDF. The LinkedIn conversion protects
+`data/input/linkedin_profile.md` by default. To regenerate it, explicitly
+enable `overwrite` after checking the existing Markdown.
 The converter handles common English and German headings, groups experience
 content using page layout and date cues, and reports missing or uncertain
 sections. PDFs with different layouts may still need manual review.
+Image-only PDFs require OCR before import. Empty extractions are rejected
+before existing Markdown is replaced. LinkedIn recommendations are prepared
+by the external LLM client using the imported sources. No LinkedIn account
+changes are made.
 
 ### Export your LinkedIn profile as a PDF
 
@@ -271,7 +283,8 @@ signals from these sources, citing each source and marking uncertainty.
 The tool does not infer a company's culture or verify ownership of a website.
 Kununu restricts automated access, so the generated search link is intended
 for manual review. [Kununu terms](https://www.kununu.com/de/info/agb)
-LinkedIn profile recommendations are planned from the imported PDF.
+LinkedIn recommendations can be drafted from the imported PDF and supporting
+sources with the review tools.
 
 The planned CV workflow prefers two pages when relevant content supports
 them and allows one page or both variants. The layout is single-column with
@@ -281,9 +294,8 @@ such as page count and overflow warnings keep token use low. A final visual
 review checks the rendered pages. The client works autonomously and reports
 its content and layout decisions at the end.
 
-The current build supports Markdown-to-LaTeX/PDF conversion. The iterative
-layout checks and LinkedIn recommendations described
-above remain to be implemented.
+The current build supports Markdown-to-LaTeX/PDF conversion. Iterative layout
+checks remain to be implemented.
 
 ## Privacy model
 

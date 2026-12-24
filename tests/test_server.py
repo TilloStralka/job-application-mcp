@@ -15,6 +15,8 @@ def test_server_exposes_three_modules_tools():
         "parse_cv",
         "save_cv_markdown",
         "save_linkedin_markdown",
+        "prepare_linkedin_review",
+        "save_linkedin_recommendations",
         "build_cv_pdf",
     }
 
