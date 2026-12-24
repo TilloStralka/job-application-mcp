@@ -251,7 +251,8 @@ def convert_markdown(markdown: str, template: str) -> str:
     return rendered
 
 
-def _compile_pdf(compiler: str, tex_path: Path) -> None:
+def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) -> str:
+    pdf_path = pdf_path or OUTPUT_PDF
     compiler_path = shutil.which(compiler)
     if compiler_path is None:
         raise BuildError(
@@ -267,8 +268,9 @@ def _compile_pdf(compiler: str, tex_path: Path) -> None:
             "-interaction=nonstopmode",
             "-halt-on-error",
             "-file-line-error",
+            "-no-shell-escape",
             f"-output-directory={build_dir}",
-            f"-jobname={OUTPUT_PDF.stem}",
+            f"-jobname={pdf_path.stem}",
             str(tex_path),
         ]
         environment = os.environ.copy()
@@ -282,11 +284,14 @@ def _compile_pdf(compiler: str, tex_path: Path) -> None:
                 capture_output=True,
                 text=True,
                 check=False,
+                timeout=120,
             )
+        except subprocess.TimeoutExpired as error:
+            raise BuildError("LaTeX compilation exceeded 120 seconds.") from error
         except OSError as error:
             raise BuildError(f"Could not run LaTeX compiler '{compiler}': {error}") from error
 
-        generated_pdf = build_dir / OUTPUT_PDF.name
+        generated_pdf = build_dir / pdf_path.name
         if result.returncode != 0 or not generated_pdf.is_file():
             diagnostic = (result.stdout + "\n" + result.stderr).strip()
             missing_package = re.search(
@@ -307,18 +312,35 @@ def _compile_pdf(compiler: str, tex_path: Path) -> None:
                 f"Compiler output:\n{excerpt}\n"
                 f"Generated .tex retained at {tex_path}."
             )
-        shutil.copy2(generated_pdf, OUTPUT_PDF)
+        shutil.copy2(generated_pdf, pdf_path)
+        log_path = build_dir / f"{pdf_path.stem}.log"
+        return (
+            log_path.read_text(encoding="utf-8", errors="replace")
+            if log_path.is_file()
+            else result.stdout + "\n" + result.stderr
+        )
 
 
-def render_cv(*, compile_pdf: bool = True, compiler: str = "xelatex") -> tuple[Path, Path | None]:
+def render_cv(
+    *, compile_pdf: bool = True, compiler: str = "xelatex",
+    diagnostics: list[str] | None = None, variant_pages: int | None = None,
+) -> tuple[Path, Path | None]:
     """Render the prepared Markdown CV using the project templates."""
     try:
-        if not SOURCE.is_file():
-            raise BuildError(f"CV Markdown source not found: {SOURCE}")
+        if variant_pages not in (None, 1, 2):
+            raise BuildError("variant_pages must be 1, 2 or None.")
+        source, tex_path, pdf_path = SOURCE, OUTPUT_TEX, OUTPUT_PDF
+        if variant_pages is not None:
+            stem = f"cv_output_{variant_pages}page"
+            source = SOURCE.with_name(stem + ".md")
+            tex_path = OUTPUT_TEX.with_name(stem + ".tex")
+            pdf_path = OUTPUT_PDF.with_name(stem + ".pdf")
+        if not source.is_file():
+            raise BuildError(f"CV Markdown source not found: {source}")
         if not TEMPLATE.is_file():
             raise BuildError(f"LaTeX template not found: {TEMPLATE}")
         try:
-            markdown = SOURCE.read_text(encoding="utf-8")
+            markdown = source.read_text(encoding="utf-8")
             template = TEMPLATE.read_text(encoding="utf-8")
         except OSError as error:
             raise BuildError(f"Could not read CV source/template: {error}") from error
@@ -330,12 +352,14 @@ def render_cv(*, compile_pdf: bool = True, compiler: str = "xelatex") -> tuple[P
         except (UnicodeError, ValueError) as error:
             raise BuildError(f"Could not parse CV Markdown: {error}") from error
 
-        OUTPUT_TEX.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT_TEX.write_text(latex, encoding="utf-8")
+        tex_path.parent.mkdir(parents=True, exist_ok=True)
+        tex_path.write_text(latex, encoding="utf-8")
         if not compile_pdf:
-            return OUTPUT_TEX, None
-        _compile_pdf(compiler, OUTPUT_TEX)
-        return OUTPUT_TEX, OUTPUT_PDF
+            return tex_path, None
+        log = _compile_pdf(compiler, tex_path, pdf_path)
+        if diagnostics is not None:
+            diagnostics.append(log)
+        return tex_path, pdf_path
     except OSError as error:
         raise BuildError(f"Could not write CV output: {error}") from error
 

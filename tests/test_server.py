@@ -18,6 +18,7 @@ def test_server_exposes_three_modules_tools():
         "prepare_linkedin_review",
         "save_linkedin_recommendations",
         "build_cv_pdf",
+        "check_cv_layout",
     }
 
 

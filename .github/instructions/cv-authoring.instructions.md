@@ -118,3 +118,19 @@ applyTo: "data/output/cv_output.md"
   labeled LinkedIn, GitHub, and ORCID. Use the source LinkedIn and GitHub URLs
   and `https://orcid.org/0000-0002-7984-7399` for ORCID; show only the ORCID
   label, not its identifier.
+
+## Layout verification
+
+- Prefer two pages when relevant evidence supports them. Use one page when
+  content is insufficient. Offer both when requested by preparing
+  `data/output/cv_output_1page.md` and `cv_output_2page.md` separately.
+- Call `check_cv_layout` with the desired `target_pages`. Use `variant=true`
+  for the separately prepared variant. Inspect only the technical report
+  during iterations to save tokens.
+- If issues remain, adjust supported wording or content grouping in the
+  relevant Markdown and repeat up to three times. Do not invent content to
+  fill pages. Stop and report unresolved issues if the limit is reached.
+- Visually inspect all final PDF pages for overlaps, margins, readability and
+  working contact links. Technical checks cannot replace this review.
+- Summarize the important job requirements, what was shortened and why the
+  chosen groupings and layout fit the role.

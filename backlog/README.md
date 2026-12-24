@@ -17,6 +17,7 @@ input validation when defining the new workflow.
   an authorized integration becomes available.
 - Documents module: evaluate LinkedIn recommendation quality with real,
   user-approved source material in an LLM client.
-- CV module: technical PDF layout checks, iterative rendering, one- and
-  two-page variants, and final visual review.
+- CV module: evaluate layout diagnostics and final visual review on
+  representative, user-approved CVs. Technical checks and separate
+  one- and two-page builds are available.
 - Add path and network restrictions and tests as the tools expand.
