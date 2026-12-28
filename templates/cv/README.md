@@ -3,7 +3,8 @@
 This template converts `data/output/cv_output.md` to a reusable LaTeX
 document and, when a compiler is installed, a selectable-text PDF.
 
-The build script consumes only `data/output/cv_output.md`. For the source
+The build script consumes the prepared `data/output/cv_output.md` and an
+optional named local photograph; it does not merge evidence sources. For the source
 hierarchy used to prepare that file, see the repository's main README:
 `cv_main.md` controls chronology, `other_input.md` supplements skills and
 self-reported experience durations, other CVs and LinkedIn provide supporting
@@ -16,10 +17,11 @@ source files.
 
 ## Prerequisites
 
-- Python 3.12 or newer; the converter uses only the Python standard library.
+- Python 3.12 or newer with the installed project dependencies (including
+  Pillow and the offline OpenCV face locator).
 - XeLaTeX. Install a TeX distribution such as MacTeX or TeX Live yourself;
   the build script does not download or install software.
-- The Arial system font (included with macOS).
+- Arial if available, or Liberation Sans as a compatible fallback.
 
 The template uses XeLaTeX for Unicode support, including accented characters,
 en dashes and typographic punctuation. The compiler can be overridden with
@@ -29,7 +31,9 @@ compatible XeLaTeX executable under a different name.
 The output uses a simple single-column layout with standard page margins,
 clear section headings, compact contact details and ordinary bulleted lists.
 Skill durations appear inline after each skill; no sidebar or separate
-duration column is used. Page breaks are handled naturally by LaTeX. Skill
+duration column is used. The renderer keeps profile, skill categories, jobs and education entries
+intact and reports any group that exceeds a page. An optional image occupies
+only the top-right header. Skill
 selection and ordering are prepared interactively by Copilot from the job
 description; the renderer preserves the Markdown order.
 
@@ -51,6 +55,7 @@ Generated files:
 
 - `data/output/cv_output.tex`
 - `data/output/cv_output.pdf`
+- `data/output/cv_photo_render.jpg` when a local photo is derived
 
 The LaTeX intermediate files are kept in a temporary build directory and
 removed after compilation. To generate only the `.tex` file, even when
@@ -74,9 +79,8 @@ the template.
 - **Missing LaTeX package:** install the exact package named by the build
   error with `tlmgr install <package>`. The script does not install packages
   automatically.
-- **Font not found:** ensure Arial is installed and visible to XeLaTeX, or
-  change the `\setmainfont` declaration in `cv_style.sty` to an installed
-  system font.
+- **Font not found:** ensure Arial or Liberation Sans is installed and visible to XeLaTeX, or
+  change the font declaration in `cv_style.sty` to an installed system font.
 - **Compilation error:** inspect the compiler output shown by the script.
   Correct the source Markdown or template; the generated `.tex` remains at
   `data/output/cv_output.tex` for diagnosis.
@@ -86,3 +90,6 @@ the template.
 
 No PDF build is considered successful unless XeLaTeX exits successfully and
 produces the expected PDF.
+
+Use the MCP tool `fit_cv_layout` for a bounded, layout-only search before
+final visual inspection. See [the full workflow](../../docs/cv-layout-workflow.md).

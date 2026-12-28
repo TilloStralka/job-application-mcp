@@ -70,3 +70,32 @@ def test_variant_uses_separate_files(tmp_path, monkeypatch):
     assert tex == tmp_path / "cv_output_1page.tex"
     assert pdf is None
     assert not (tmp_path / "cv_output.tex").exists()
+
+
+def test_layout_reports_underfill_and_block_geometry_without_text(tmp_path):
+    path = tmp_path / "sparse.pdf"
+    make_pdf(path, [(60, 80, "Private candidate text")])
+    report = inspect_layout(path, "", 1)
+    page = report["pages"][0]
+    assert report["technical_pass"]
+    assert report["warnings"] == ["underfilled_page_1"]
+    assert page["bottom_gap_ratio"] > 0.8
+    assert page["occupied_height_ratio"] < 0.1
+    assert page["text_blocks"][0]["height_pt"] > 0
+    assert "Private candidate text" not in str(report)
+
+
+def test_layout_flags_image_overflow_and_text_collision(tmp_path):
+    path = tmp_path / "collision.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 20), False)
+    pix.clear_with(180)
+    with pymupdf.open() as document:
+        page = document.new_page(width=595, height=842)
+        page.insert_image(pymupdf.Rect(5, 65, 150, 210), pixmap=pix)
+        page.insert_text((60, 90), "Synthetic overlap")
+        document.save(path)
+    report = inspect_layout(path, "CVLAYOUT_OVERSIZED_BLOCK", 1)
+    assert {"image_outside_content_bounds", "text_image_overlap",
+            "cv_block_exceeds_page"} <= set(report["issues"])
+    assert report["pages"][0]["image_count"] == 1
+    assert not report["technical_pass"]

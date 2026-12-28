@@ -56,7 +56,9 @@ def test_single_column_template_has_no_sidebar_or_fixed_page_split():
 
     assert "{{{CV_CONTENT}}}" in template
     assert "CVPageLayout" not in template + style
-    assert "minipage" not in template + style
+    assert r"\newenvironment{CVKeepBlock}" in style
+    assert r"\newcommand{\CVHeader}" in style
+    assert "sidebar" not in template + style
     assert "CVSkillTable" not in style
     assert r"\newenvironment{CVSkillList}" in style
 

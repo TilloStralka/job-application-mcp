@@ -122,15 +122,30 @@ applyTo: "data/output/cv_output.md"
 ## Layout verification
 
 - Prefer two pages when relevant evidence supports them. Use one page when
-  content is insufficient. Offer both when requested by preparing
+  evidence is insufficient. Offer both when requested by preparing
   `data/output/cv_output_1page.md` and `cv_output_2page.md` separately.
-- Call `check_cv_layout` with the desired `target_pages`. Use `variant=true`
-  for the separately prepared variant. Inspect only the technical report
-  during iterations to save tokens.
-- If issues remain, adjust supported wording or content grouping in the
-  relevant Markdown and repeat up to three times. Do not invent content to
-  fill pages. Stop and report unresolved issues if the limit is reached.
-- Visually inspect all final PDF pages for overlaps, margins, readability and
-  working contact links. Technical checks cannot replace this review.
-- Summarize the important job requirements, what was shortened and why the
-  chosen groupings and layout fit the role.
+- Once the tailored Markdown is ready, freeze the selected content.
+  Call `fit_cv_layout` with the desired `target_pages`; use `variant=true`
+  for a separate variant. The tool tries at most three layout-only
+  candidates, preserves the Markdown and returns compact technical metrics.
+- Check page count, margins, overflow, oversized blocks, image/text
+  collisions, occupied height, bottom whitespace and advisory warnings.
+  Keep contact/header, profile, skill categories, jobs and education
+  entries together. Do not change body font size or margins merely to fit.
+- Prefer spacing, line wrapping and page-break adjustments before edits to
+  the tailored text. If no candidate fits, review the numeric diagnostics.
+  Without inventing facts or altering chronology, propose regrouping or
+  shortening redundant/lowest-priority supported content only. Do not
+  repeat the three-attempt loop without a user decision.
+- When a single optional `data/input/cv_photo.jpg`, `cv_photo.jpeg` or
+  `cv_photo.png` exists, use the local face-aware derived portrait in
+  the top-right header. Never modify originals; check fallback warnings.
+  A photo is not required.
+- After the technical pass, visually inspect every final page once for
+  balance, readability, photo framing, alignment, links and sensible
+  page breaks. The compact reports are not a substitute for this final
+  inspection. If the visual check fails, explain the issue and ask before
+  another bounded fit. Do not read page images during intermediate checks.
+- Summarize important job requirements, any changes and reasons, layout
+  choice, and outstanding technical or visual warnings. Never submit the
+  CV or mark it visually approved without actually inspecting it.

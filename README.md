@@ -7,6 +7,10 @@ inventing a user's experience or qualifications.
 
 ## Architecture
 
+![Job application MCP target workflow: local evidence, external LLM, bounded PDF fitting and final visual review](docs/architecture.png)
+
+See [CV layout and verification workflow](docs/cv-layout-workflow.md) for the Step 5 implementation and review boundaries.
+
 The server exposes three modules under `src/job_application_mcp/modules/`.
 
 - `web/` imports public job URLs using HTTPX and Beautiful Soup.
@@ -32,6 +36,10 @@ The MCP server currently provides:
   Set `target_pages` to 1 or 2 (default 2). Set `variant=true` to render
   the separately prepared `cv_output_1page.md` or `cv_output_2page.md`
   in `data/output/` without replacing the master CV.
+- `fit_cv_layout`: try up to three deterministic spacing profiles on the frozen
+  CV Markdown, report geometry and publish the best technically passing PDF.
+  The optional local photo is derived without changing the source. A final
+  visual review remains mandatory.
 - `parse_cv`: extract the named main CV PDF and return its text as Markdown.
   When no path is provided, it selects `cv_main.pdf`, case-insensitively.
 - `save_cv_markdown`: when called without a path, convert `cv_main.pdf` to
@@ -121,8 +129,9 @@ files are a knowledge base, not a checklist: the tailored single-column skills l
 skills explicitly requested, closely related, or useful supporting evidence
 for the target role, and omits unrelated or marginal items.
 The MCP does not perform this semantic prioritisation: it is an interactive
-Copilot workflow, not a Python analysis feature. The LaTeX build script reads only
-`data/output/cv_output.md`; it does not read or merge any input sources.
+Copilot workflow, not a Python analysis feature. The LaTeX build script reads the prepared
+`data/output/cv_output.md` and an optional photo; it does not merge any CV
+evidence sources.
 Therefore source evidence must be verified and incorporated into that Markdown
 CV before running the build. The generated `.tex` and `.pdf` are renderings of
 that file, not independent sources of CV facts.
@@ -298,14 +307,23 @@ such as page count and overflow warnings keep token use low. A final visual
 review checks the rendered pages. The client works autonomously and reports
 its content and layout decisions at the end.
 
-Call `check_cv_layout` after preparing the Markdown. The report includes
-page count, LaTeX overfull boxes and counts of words outside the template's
-content bounds. It contains no CV text or page images. These checks are
-heuristics and cannot detect all overlaps or judge readability. The client
-should adjust supported content and retry up to three times, then inspect
-the final PDF visually. For both variants, prepare each Markdown file and
-check each separately. Report unresolved issues and the reasons for content
-and grouping decisions.
+Call `fit_cv_layout(target_pages=2, variant=false, max_attempts=3)` after
+preparing the Markdown. For separate page variants, use `variant=true`.
+Each candidate is built from unchanged Markdown; the report contains numeric
+page metrics, margins, overflow, images, occupied height and block geometry,
+but no CV text or page images. The renderer protects semantic entries from
+page splitting and tries bounded spacing profiles before any content triage.
+The best technically passing candidate is published; failures preserve
+existing output. Whitespace warnings are advisory. The client must visually
+inspect every final PDF page and report any unresolved issues. Do not
+automatically repeat the loop after its budget is exhausted.
+`check_cv_layout` remains a single-render diagnostic tool.
+
+Optionally place exactly one `cv_photo.jpg`, `cv_photo.jpeg` or
+`cv_photo.png` in `data/input/`. The local face-aware crop is derived without
+editing the original. Ambiguous, unsafe or multi-face inputs are omitted and
+flagged; a no-face centre crop requires visual review. The body stays
+single-column, with the optional photo in the header only.
 
 ## Privacy model
 

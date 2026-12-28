@@ -11,6 +11,7 @@ Read the current job description and the complete available competency and
 career sources before editing:
 
 - `data/input/job_description.md`
+- `data/input/company_research.md` (if present, verify the related job URL)
 - `data/input/cv_main.md`
 - `data/input/other_input.md`
 - all available supplementary `data/input/cv_*.md` files
@@ -79,5 +80,13 @@ recommendation reports. Update the LaTeX template/style or renderer only when
 needed to preserve the required single-column CV layout. After editing, check
 that the skills reflect this job description, all claims have source evidence,
 and the CV still builds. Follow the layout verification procedure in the
-CV authoring instructions. Use `check_cv_layout` for compact technical
-reports during iteration and visually inspect the final PDF pages.
+CV authoring instructions. Use `fit_cv_layout` for a bounded, layout-first fit on the frozen Markdown.
+The tool returns geometry and status only; it adjusts spacing while preserving
+the selected content. Use at most three technical builds per call and do not
+repeat the fit automatically if the budget is exhausted. If the technical
+checks fail, review layout metrics first, then propose minimally shortening
+low-priority supported details only when necessary. Use the optional named
+local photo, preserve original files, and check photo warnings. Visually
+inspect every final PDF page once after the technical pass (including photo
+framing, balance, readability, links and intact entries). If the final visual
+check fails, describe the issue before another bounded fit.

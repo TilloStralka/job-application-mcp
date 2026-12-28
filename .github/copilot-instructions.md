@@ -83,3 +83,13 @@ Avoid unnecessary dependencies and keep the MCP-specific code thin.
 - Use synthetic data or mocks; never use a real person's CV or profile.
 - Test parsing and business logic independently of the MCP transport wherever
   practical.
+
+## CV layout and visual review
+
+Follow [CV layout and verification](../docs/cv-layout-workflow.md).
+Treat the prepared Markdown as immutable during layout fitting. Use
+`fit_cv_layout` for at most three deterministic builds before content triage.
+Use geometry-only diagnostics during intermediate checks; inspect all final
+PDF pages visually after a technical pass, and review optional photo warnings.
+Protect input data, do not invent facts or auto-submit applications, and
+stop rather than repeat a failed fit indefinitely.

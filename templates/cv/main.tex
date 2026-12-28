@@ -1,13 +1,12 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{cv_style}
+\renewcommand{\CVSpacingScale}{ {{CV_SPACING}} }
 
-% Simple single-column CV template.
-% Optional photograph: cv_photo.jpg in the same directory.
-% Compile with XeLaTeX or LuaLaTeX.
-
+% A single-column CV, with an optional local photograph in the header only.
+% The build tool prepares cv_photo_render.jpg, never editing the original.
 \begin{document}
 
-\CVName{{{CV_TITLE}}}
+{{CV_HEADER}}
 
 {{{CV_CONTENT}}}
 

@@ -7,6 +7,7 @@ import argparse
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
+from .photo import prepare_cv_photo
 import re
 import shutil
 import subprocess
@@ -16,6 +17,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[4]
 SOURCE = ROOT / "data/output/cv_output.md"
+INPUT_DIR = ROOT / "data/input"
+LAYOUT_PROFILES = {"balanced": "1", "compact": "0.82", "airy": "1.18"}
 TEMPLATE = ROOT / "templates/cv/main.tex"
 STYLE = ROOT / "templates/cv/cv_style.sty"
 OUTPUT_TEX = ROOT / "data/output/cv_output.tex"
@@ -222,26 +225,49 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
     return title, contact, sections
 
 
+def _keep_block(lines: list[str]) -> str:
+    return "\n".join([r"\begin{CVKeepBlock}", *lines, r"\end{CVKeepBlock}"])
+
+
 def _render_document(contact: list[str], sections: list[Section]) -> str:
+    """Keep the section heading with its first entry and each entry intact."""
     rendered: list[str] = list(contact)
     for section in sections:
         if section.title in {"Contact", "Kontakt"}:
-            rendered.append(r"\CVContactTitle")
+            heading = r"\CVContactTitle"
         else:
             label = _SECTION_LABELS.get(section.title, section.title)
-            rendered.append(
-                r"\CVSection{" + _inline_markdown(label) + "}"
-            )
-        rendered.extend(section.content)
+            heading = r"\CVSection{" + _inline_markdown(label) + "}"
+        groups: list[list[str]] = [[heading]]
+        for part in section.content:
+            if part.startswith((r"\CVEntry{", r"\CVSkillCategory{")) and len(groups[-1]) > 1:
+                groups.append([])
+            groups[-1].append(part)
+        rendered.extend(_keep_block(group) for group in groups)
     return "\n".join(rendered)
 
 
-def convert_markdown(markdown: str, template: str) -> str:
-    """Render the supported Markdown content into the reusable LaTeX template."""
+def convert_markdown(markdown: str, template: str, *, layout_profile: str = "balanced",
+                     with_photo: bool = False) -> str:
+    """Render supported Markdown without modifying its content or chronology."""
+    if layout_profile not in LAYOUT_PROFILES:
+        raise BuildError("Unsupported layout profile.")
     title, contact, sections = _parse_markdown(markdown)
+    title_tex = _inline_markdown(title)
+    if "{{CV_HEADER}}" in template or "{{{CV_HEADER}}}" in template:
+        if sections and sections[0].title in {"Contact", "Kontakt"}:
+            contact.extend(sections.pop(0).content)
+        header = r"\CVHeader{" + title_tex + "}{" + "\n".join(contact) + "}{" + (
+            "1" if with_photo else "0") + "}"
+        contact = []
+    else:
+        header = ""
     replacements = {
-        "{{CV_TITLE}}": _inline_markdown(title),
+        "{{CV_TITLE}}": title_tex,
+        "{{{CV_HEADER}}}": header,
+        "{{CV_HEADER}}": header,
         "{{CV_CONTENT}}": _render_document(contact, sections),
+        "{{CV_SPACING}}": LAYOUT_PROFILES[layout_profile],
     }
     rendered = template
     for placeholder, content in replacements.items():
@@ -251,7 +277,8 @@ def convert_markdown(markdown: str, template: str) -> str:
     return rendered
 
 
-def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) -> str:
+def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None,
+                 photo_path: Path | None = None) -> str:
     pdf_path = pdf_path or OUTPUT_PDF
     compiler_path = shutil.which(compiler)
     if compiler_path is None:
@@ -263,6 +290,8 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
 
     with tempfile.TemporaryDirectory(prefix="cv-build-") as build_dir_name:
         build_dir = Path(build_dir_name)
+        if photo_path is not None:
+            shutil.copy2(photo_path, build_dir / "cv_photo_render.jpg")
         command = [
             compiler_path,
             "-interaction=nonstopmode",
@@ -321,47 +350,65 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
         )
 
 
+def cv_paths(variant_pages: int | None = None) -> tuple[Path, Path, Path]:
+    if variant_pages not in (None, 1, 2):
+        raise BuildError("variant_pages must be 1, 2 or None.")
+    if variant_pages is None:
+        return SOURCE, OUTPUT_TEX, OUTPUT_PDF
+    stem = f"cv_output_{variant_pages}page"
+    return (SOURCE.with_name(stem + ".md"), OUTPUT_TEX.with_name(stem + ".tex"),
+            OUTPUT_PDF.with_name(stem + ".pdf"))
+
+
+def _has_symlink(path: Path) -> bool:
+    return any(part.is_symlink() for part in (path, *path.parents))
+
+
+def _safe_destination(path: Path) -> None:
+    if _has_symlink(path):
+        raise BuildError("Refusing to write a symbolic-link CV destination.")
+    if path.exists() and not path.is_file():
+        raise BuildError("CV destination is not a regular file.")
+
+
 def render_cv(
     *, compile_pdf: bool = True, compiler: str = "xelatex",
     diagnostics: list[str] | None = None, variant_pages: int | None = None,
+    layout_profile: str = "balanced", candidate_dir: Path | None = None,
+    photo_diagnostics: list[dict] | None = None,
 ) -> tuple[Path, Path | None]:
-    """Render the prepared Markdown CV using the project templates."""
+    """Render immutable prepared Markdown using a bounded spacing profile."""
     try:
-        if variant_pages not in (None, 1, 2):
-            raise BuildError("variant_pages must be 1, 2 or None.")
-        source, tex_path, pdf_path = SOURCE, OUTPUT_TEX, OUTPUT_PDF
-        if variant_pages is not None:
-            stem = f"cv_output_{variant_pages}page"
-            source = SOURCE.with_name(stem + ".md")
-            tex_path = OUTPUT_TEX.with_name(stem + ".tex")
-            pdf_path = OUTPUT_PDF.with_name(stem + ".pdf")
-        if not source.is_file():
-            raise BuildError(f"CV Markdown source not found: {source}")
-        if not TEMPLATE.is_file():
+        source, tex_path, pdf_path = cv_paths(variant_pages)
+        if candidate_dir is not None:
+            tex_path = candidate_dir / tex_path.name
+            pdf_path = candidate_dir / pdf_path.name
+        if _has_symlink(source) or not source.is_file():
+            raise BuildError(f"CV Markdown source not found or symlinked: {source}")
+        if _has_symlink(TEMPLATE) or not TEMPLATE.is_file():
             raise BuildError(f"LaTeX template not found: {TEMPLATE}")
+        markdown = source.read_text(encoding="utf-8")
+        template = TEMPLATE.read_text(encoding="utf-8")
+        _safe_destination(tex_path)
+        _safe_destination(pdf_path)
+        tex_path.parent.mkdir(parents=True, exist_ok=True)
+        photo = prepare_cv_photo(INPUT_DIR, tex_path.parent)
+        if photo_diagnostics is not None:
+            photo_diagnostics.append({"status": photo.status, "warnings": list(photo.warnings)})
         try:
-            markdown = source.read_text(encoding="utf-8")
-            template = TEMPLATE.read_text(encoding="utf-8")
-        except OSError as error:
-            raise BuildError(f"Could not read CV source/template: {error}") from error
-
-        try:
-            latex = convert_markdown(markdown, template)
-        except BuildError:
-            raise
+            latex = convert_markdown(markdown, template, layout_profile=layout_profile,
+                                     with_photo=photo.path is not None)
         except (UnicodeError, ValueError) as error:
             raise BuildError(f"Could not parse CV Markdown: {error}") from error
-
-        tex_path.parent.mkdir(parents=True, exist_ok=True)
         tex_path.write_text(latex, encoding="utf-8")
         if not compile_pdf:
             return tex_path, None
-        log = _compile_pdf(compiler, tex_path, pdf_path)
+        log = _compile_pdf(compiler, tex_path, pdf_path, photo_path=photo.path)
         if diagnostics is not None:
             diagnostics.append(log)
         return tex_path, pdf_path
     except OSError as error:
-        raise BuildError(f"Could not write CV output: {error}") from error
+        raise BuildError(f"Could not read or write CV output: {error}") from error
 
 
 def main(argv: list[str] | None = None) -> int:
