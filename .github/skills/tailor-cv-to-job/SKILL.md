@@ -32,44 +32,17 @@ Always keep a distinct scientific and laboratory expertise category, but
 include only relevant, source-supported skills there and keep it compact and
 lower priority for non-scientific roles.
 
-Apply the instructions' precedence and conservative transfer rules for
-experience durations. Before writing the final CV, inspect every selected
-skill in every category and actively resolve its duration in this
-order: exact skill duration; directly related skill/technology duration; then
-the closest broader competency or technology-category duration. Related skills
-do not need identical names, but the relationship must be supported by the
-sources. When multiple durations apply, choose the most relevant conservative
-value, never above the supporting source duration. Do not add durations or
-infer them from unrelated job dates. Do not leave a dash simply because the
-exact skill name is absent; use `—` only when no sufficiently close,
-evidence-based relationship can be established.
-
-Apply this review to all categories, including data engineering, cloud
-platforms, programming, databases, data science, BI/tools, business domains,
-and scientific/laboratory expertise. For this profile, use SAP's 2 years for
-SAP BW where supported; Azure Databricks/cloud data analytics' 3 years for
-documented related Azure/Fabric/lakehouse skills; Python's 8 years for
-documented Python libraries such as pandas, NumPy, and SciPy; and the stated
-8 years of scientific/laboratory experience for related documented
-measurement-analysis and experimental techniques. Retain a shorter explicit
-duration, such as 5 years for automated XRD/TEM, instead of the broader
-8-year value. Keep machine-learning skills tied to their separate documented
-3-year duration. Do not copy plus ratings or claim unsupported job
-requirements.
-
-Use the language requested for the application; if none is specified, use the
-job posting's language. Preserve confirmed chronology and use the skill-entry
-format `- Competency | 3` or `- Competency | —` under `## Core Skills` and
-role-relevant `###` categories. Use a simple single-column layout and show
-durations inline after each skill; never use a sidebar or separate duration
-column. Check every assigned duration against the sources before saving the
-CV.
+Use the requested language, or the job posting's language if none is
+specified. Preserve confirmed chronology. Under `## Core Skills`, group
+supported skills under role-relevant `###` categories and write one skill per
+Markdown bullet. The renderer combines them into compact paragraphs without
+years or placeholder dashes. Use a single column without a sidebar.
 
 Whenever `data/input/additional_information.md` exists, read it for every
 generation and apply relevant additional skills, achievements, content
 priorities, exclusions, and layout preferences. Avoid duplicating information;
 the file does not justify unsupported claims. Preserve compact inline
-green-highlighted Contact links labeled LinkedIn, GitHub, and ORCID, using the
+dark-blue Contact links labeled LinkedIn, GitHub, and ORCID, using the
 source LinkedIn/GitHub destinations and
 `https://orcid.org/0000-0002-7984-7399`; display only the ORCID label.
 

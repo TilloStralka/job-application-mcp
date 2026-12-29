@@ -54,48 +54,12 @@ applyTo: "data/output/cv_output.md"
    CV. Never add unsupported requirements such as Kafka or Palantir Foundry as
    candidate skills.
 
-## Experience-duration attribution
+## Experience durations
 
-- Before writing the final CV, review every skill in every category and
-  actively resolve each missing duration from the source evidence. Do not use
-  an em dash merely because the source does not repeat the skill's exact name.
-- Apply this evidence hierarchy for each skill:
-  1. Use a duration explicitly stated for that exact skill.
-  2. Otherwise, use an explicitly stated duration for a directly related skill
-     or technology.
-  3. Otherwise, use the closest broader competency or technology category
-     that reasonably covers the skill.
-  4. If multiple related durations could apply, choose the most relevant and
-     conservative supported value.
-- A related skill need not have the same name. The semantic relationship must
-  be supported by the source documents, and the assigned duration must never
-  exceed the duration of its supporting evidence. Never add separate durations
-  together, infer durations from unrelated job dates, or assign a duration
-  based only on superficial similarity.
-- Apply the relationship rule consistently across data engineering, cloud
-  platforms, programming, databases, data science, BI/tools, business domains,
-  and scientific/laboratory skills. In particular:
-  - SAP's stated 2 years also covers SAP BW where the documented SAP experience
-    supports it.
-  - The stated 3 years for Azure Databricks and cloud data analytics can cover
-    Microsoft Fabric, Azure DevOps, and related lakehouse technologies where
-    the CV sources document that work.
-  - Python's stated 8 years can cover pandas, NumPy, and SciPy when documented
-    as Python libraries; it does not replace the separate 3-year machine
-    learning duration for the named ML frameworks and methods.
-  - The stated 8 years of scientific/industrial data analysis and laboratory
-    experience can cover closely related measurement-data analysis and
-    experimental techniques when those techniques are also documented in the
-    CV sources. Use a shorter explicit duration instead where available, such
-    as the 5 years stated for automated XRD/TEM measurements.
-- Use an em dash (`—`) only after checking the exact skill, directly related
-  skills, and the closest reasonable broader competency and finding no
-  sufficiently close, evidence-based duration. Record only the resulting
-  duration in the CV; do not copy plus ratings or add a disclaimer.
-- In the Markdown `Core Skills` section, write each entry as
-  `- Skill or technology | N` using digits only for years, or
-  `- Skill or technology | —` when no supported duration is available. The
-  single-column renderer displays the duration inline after each skill.
+Keep supporting duration evidence in the source documents. Do not display
+years or placeholder dashes in the CV's Core Skills section. The renderer
+accepts legacy `Skill | N` entries and omits the duration from the PDF.
+New entries may simply use `- Skill`.
 
 ## Output
 
@@ -104,22 +68,31 @@ applyTo: "data/output/cv_output.md"
   emphasis to the target role without changing facts.
 - Use `## Contact` for separate contact lines, followed by `## Core Skills`
   with role-specific `###` skill categories.
-- Keep the skills free of Markdown tables and nested bullets: one
-  `Skill | duration` item per line. The PDF renderer presents them as a simple
-  single-column bulleted list with the duration inline.
-- Leave professional-experience bullets intact where useful. Do not add a
-  duration disclaimer; the numeric values belong directly in the skills list.
+- Keep skills free of Markdown tables and nested bullets. Use one skill per
+  Markdown bullet under each category. The renderer combines the skills into
+  compact inline category paragraphs without durations or placeholder dashes.
+- Leave professional-experience bullets intact where useful.
 - Update only `data/output/cv_output.md` for CV content. Do not edit input
   sources or generated LaTeX/PDF files manually; run
   `python scripts/build_cv.py` to regenerate those artifacts.
 - Use a simple single-column layout throughout; do not place contact,
   competencies, or other content in a sidebar or separate column.
-- Keep the Contact section compact, with inline green-highlighted links
+- Keep the Contact section compact, with inline dark-blue links
   labeled LinkedIn, GitHub, and ORCID. Use the source LinkedIn and GitHub URLs
   and `https://orcid.org/0000-0002-7984-7399` for ORCID; show only the ORCID
   label, not its identifier.
 
 ## Layout verification
+
+- Follow the reference layout with a first-page name, optional italic role
+  subtitle, a contact line and a separate linked GitHub, LinkedIn and ORCID
+  line. Preserve Markdown link destinations.
+- Keep each employment and education entry together as a complete block.
+  Never split an entry across pages. Shorten supported wording if a block
+  exceeds a page. For the two-page layout, put the profile, skills and first
+  employment entry on page one. Start the remaining entries on page two.
+- Use thin section rules and a footer with the name, Lebenslauf and page
+  number. Do not repeat the large name or subtitle on subsequent pages.
 
 - Prefer two pages when relevant evidence supports them. Use one page when
   content is insufficient. Offer both when requested by preparing

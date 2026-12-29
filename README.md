@@ -292,11 +292,19 @@ sources with the review tools.
 
 The planned CV workflow prefers two pages when relevant content supports
 them and allows one page or both variants. The layout is single-column with
-clickable contact links. The client may shorten supported content and reorder
+clickable contact links, dark-blue headings and thin section rules. Skills
+appear in compact category paragraphs without durations or placeholder dashes.
+The large name appears on the first page only. The client may shorten supported content and reorder
 skill groups to fit the role. During rendering iterations, technical checks
 such as page count and overflow warnings keep token use low. A final visual
 review checks the rendered pages. The client works autonomously and reports
 its content and layout decisions at the end.
+
+The two-page layout places the profile, skills and first employment entry on
+page one. Subsequent entries begin on page two. Employment and education entries
+are kept together as complete blocks. The footer shows the name, Lebenslauf
+and page number. Markdown contact links remain clickable in the PDF.
+The bundled DejaVu Sans fonts and their license are in `templates/cv/fonts/`.
 
 Call `check_cv_layout` after preparing the Markdown. The report includes
 page count, LaTeX overfull boxes and counts of words outside the template's

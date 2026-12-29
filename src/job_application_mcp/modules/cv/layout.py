@@ -6,8 +6,9 @@ import re
 import pymupdf
 
 # Match geometry in templates/cv/cv_style.sty, in PDF points.
-SIDE_MARGIN = 1.8 * 72 / 2.54
-VERTICAL_MARGIN = 1.6 * 72 / 2.54
+SIDE_MARGIN = 2.0 * 72 / 2.54
+TOP_MARGIN = 1.87 * 72 / 2.54
+BOTTOM_MARGIN = 2.5 * 72 / 2.54
 TOLERANCE = 3.0
 
 
@@ -21,17 +22,28 @@ def inspect_layout(pdf_path: Path, latex_log: str, target_pages: int) -> dict:
             bounds = page.rect
             outside = 0
             words = 0
+            footer_lines = set()
+            for block in page.get_text("dict")["blocks"]:
+                for line in block.get("lines", []):
+                    text = "".join(span["text"] for span in line["spans"]).strip()
+                    if line["bbox"][1] > bounds.height - 35 and (
+                        text.endswith("Lebenslauf") or re.fullmatch(r"Seite\s+\d+", text)
+                    ):
+                        footer_lines.add(tuple(round(v, 1) for v in line["bbox"]))
             for word in page.get_text("words"):
                 x0, y0, x1, y1, text = word[:5]
-                # The template places the page number in the footer.
-                if text == str(page.number + 1) and y0 > bounds.height - VERTICAL_MARGIN:
+                # Exclude only identified footer lines from the content check.
+                if any(
+                    x0 >= a - 1 and x1 <= c + 1 and y0 >= b - 1 and y1 <= d + 1
+                    for a, b, c, d in footer_lines
+                ):
                     continue
                 words += 1
                 if (
                     x0 < SIDE_MARGIN - TOLERANCE
                     or x1 > bounds.width - SIDE_MARGIN + TOLERANCE
-                    or y0 < VERTICAL_MARGIN - TOLERANCE
-                    or y1 > bounds.height - VERTICAL_MARGIN + TOLERANCE
+                    or y0 < TOP_MARGIN - TOLERANCE
+                    or y1 > bounds.height - BOTTOM_MARGIN + TOLERANCE
                 ):
                     outside += 1
             pages.append({

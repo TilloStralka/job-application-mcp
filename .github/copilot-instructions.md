@@ -43,12 +43,9 @@ remain grounded in information the user actually provided.
 - Treat source files as a complete knowledge base, not a checklist: include
   only skills explicitly requested, closely related, or useful supporting
   evidence for the target role; omit unrelated or marginal items.
-- Attribute durations conservatively: explicit years take precedence; transfer
-  them only to closely related skills supported by the source documents; never
-  invent or inflate a duration.
-- Render the CV as a simple single-column document. Show supported skill
-  durations inline with each skill; do not use a sidebar or a separate
-  experience-duration column.
+- Render the CV as a simple single-column document. Use compact inline skill
+  categories without durations or placeholder dashes. Keep the name large
+  on the first page only and separate sections with thin rules.
 - The Python PDF builder only renders `data/output/cv_output.md`; it does not
   perform semantic matching or decide which skills to include.
 

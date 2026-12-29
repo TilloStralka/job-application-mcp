@@ -100,17 +100,21 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
         if paragraph:
             text = " ".join(line.strip() for line in paragraph)
             if current is None:
-                contact.append(r"\CVContact{" + _inline_markdown(text) + "}")
+                if re.fullmatch(r"\*[^*]+\*", text) and not contact:
+                    contact.append(r"\CVSubtitle{" + _inline_markdown(text[1:-1]) + "}")
+                else:
+                    contact.append(r"\CVContact{" + _inline_markdown(text) + "}")
             elif current.title in {"Contact", "Kontakt"}:
                 current.content.append(
                     r"\CVContact{" + _inline_markdown(text) + "}"
                 )
             elif re.fullmatch(r"\*\*.+\*\*", text):
-                current.content.append(
-                    r"\CVDate{"
-                    + _inline_markdown(text[2:-2].strip())
-                    + "}"
-                )
+                date = _inline_markdown(text[2:-2].strip())
+                if current.content and current.content[-1].startswith(r"\CVEntry{"):
+                    entry = current.content.pop().removeprefix(r"\CVEntry{").removesuffix("}")
+                    current.content.append(r"\CVEntryDate{" + entry + "}{" + date + "}")
+                else:
+                    current.content.append(r"\CVDate{" + date + "}")
             else:
                 current.content.append(
                     r"\CVParagraph{" + _inline_markdown(text) + "}"
@@ -126,36 +130,15 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
                 rows: list[str] = []
                 for item in list_items:
                     skill, separator, experience = item.partition("|")
-                    if not separator:
-                        raise BuildError(
-                            "Core Skills entries must use 'Skill | Experience' "
-                            "format; use a number or an em dash when experience "
-                            "is unspecified."
-                        )
                     experience = experience.strip()
-                    if not re.fullmatch(r"\d+|—", experience):
+                    if separator and not re.fullmatch(r"\d+|—", experience):
                         raise BuildError(
                             "Core Skills experience must be a number of years "
                             "or an em dash when unspecified."
                         )
-                    duration = (
-                        experience
-                        if experience == "—"
-                        else f"{experience} Jahre"
-                    )
-                    rows.append(
-                        r"\item \CVSkillItem{"
-                        + _inline_markdown(skill.strip())
-                        + "}{"
-                        + _inline_markdown(duration)
-                        + "}"
-                    )
+                    rows.append(_inline_markdown(skill.strip()))
                 current.content.append(
-                    r"\begin{CVSkillList}"
-                    + "\n"
-                    + "\n".join(rows)
-                    + "\n"
-                    + r"\end{CVSkillList}"
+                    r"\CVSkillItems{" + ", ".join(rows) + "}"
                 )
             else:
                 items = "\n".join(
@@ -222,26 +205,52 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
     return title, contact, sections
 
 
-def _render_document(contact: list[str], sections: list[Section]) -> str:
+def _render_document(contact: list[str], sections: list[Section], page_layout: int = 2) -> str:
     rendered: list[str] = list(contact)
     for section in sections:
         if section.title in {"Contact", "Kontakt"}:
-            rendered.append(r"\CVContactTitle")
+            lines = [
+                line.removeprefix(r"\CVContact{").removesuffix("}")
+                for line in section.content
+            ]
+            # Keep contact details compact while retaining clickable links.
+            plain = [line for line in lines if r"\href{" not in line]
+            linked = [line for line in lines if r"\href{" in line]
+            for group in (plain, linked):
+                if group:
+                    rendered.append(r"\CVContact{" + r" \enspace\textbullet\enspace ".join(group) + "}")
+            rendered.append(r"\CVContactRule")
+            continue
         else:
             label = _SECTION_LABELS.get(section.title, section.title)
             rendered.append(
                 r"\CVSection{" + _inline_markdown(label) + "}"
             )
-        rendered.extend(section.content)
+        if section.title in {"Professional Experience", "Berufserfahrung", "Education", "Ausbildung"}:
+            block: list[str] = []
+            block_count = 0
+            for line in section.content:
+                if line.startswith((r"\CVEntry{", r"\CVEntryDate{")):
+                    if block:
+                        rendered.extend([r"\begin{CVBlock}", *block, r"\end{CVBlock}"])
+                        block = []
+                    if page_layout == 2 and block_count == 1 and section.title in {"Professional Experience", "Berufserfahrung"}:
+                        rendered.append(r"\CVExperienceContinuation")
+                    block_count += 1
+                block.append(line)
+            if block:
+                rendered.extend([r"\begin{CVBlock}", *block, r"\end{CVBlock}"])
+        else:
+            rendered.extend(section.content)
     return "\n".join(rendered)
 
 
-def convert_markdown(markdown: str, template: str) -> str:
+def convert_markdown(markdown: str, template: str, *, page_layout: int = 2) -> str:
     """Render the supported Markdown content into the reusable LaTeX template."""
     title, contact, sections = _parse_markdown(markdown)
     replacements = {
         "{{CV_TITLE}}": _inline_markdown(title),
-        "{{CV_CONTENT}}": _render_document(contact, sections),
+        "{{CV_CONTENT}}": _render_document(contact, sections, page_layout),
     }
     rendered = template
     for placeholder, content in replacements.items():
@@ -263,6 +272,10 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
 
     with tempfile.TemporaryDirectory(prefix="cv-build-") as build_dir_name:
         build_dir = Path(build_dir_name)
+        font_dir = STYLE.parent / "fonts"
+        if font_dir.is_dir():
+            for font in font_dir.glob("*.ttf"):
+                shutil.copy2(font, build_dir / font.name)
         command = [
             compiler_path,
             "-interaction=nonstopmode",
@@ -274,7 +287,7 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
             str(tex_path),
         ]
         environment = os.environ.copy()
-        tex_inputs = str(STYLE.parent) + os.pathsep
+        tex_inputs = os.pathsep.join((str(STYLE.parent), str(STYLE.parent / "fonts"), ""))
         environment["TEXINPUTS"] = tex_inputs + environment.get("TEXINPUTS", "")
         try:
             result = subprocess.run(
@@ -324,11 +337,14 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
 def render_cv(
     *, compile_pdf: bool = True, compiler: str = "xelatex",
     diagnostics: list[str] | None = None, variant_pages: int | None = None,
+    layout_pages: int = 2,
 ) -> tuple[Path, Path | None]:
     """Render the prepared Markdown CV using the project templates."""
     try:
         if variant_pages not in (None, 1, 2):
             raise BuildError("variant_pages must be 1, 2 or None.")
+        if layout_pages not in (1, 2):
+            raise BuildError("layout_pages must be 1 or 2.")
         source, tex_path, pdf_path = SOURCE, OUTPUT_TEX, OUTPUT_PDF
         if variant_pages is not None:
             stem = f"cv_output_{variant_pages}page"
@@ -346,7 +362,7 @@ def render_cv(
             raise BuildError(f"Could not read CV source/template: {error}") from error
 
         try:
-            latex = convert_markdown(markdown, template)
+            latex = convert_markdown(markdown, template, page_layout=variant_pages or layout_pages)
         except BuildError:
             raise
         except (UnicodeError, ValueError) as error:

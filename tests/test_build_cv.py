@@ -33,20 +33,19 @@ An *analyst* with $100 experience and a # focus.
     assert r"\CVSection{Kernkompetenzen}" in result
     assert r"\CVSection{Profil}" in result
     assert r"\CVSkillCategory{Data Engineering}" in result
-    assert r"\begin{CVSkillList}" in result
-    assert r"\CVSkillItem{Python\_3}{3 Jahre}" in result
+    assert r"\CVSkillItems{Python\_3}" in result
+    assert "3 Jahre" not in result
     assert r"\textit{analyst}" in result
     assert r"\$100" in result
     assert r"\# focus" in result
     assert r"CO\textsubscript{2}" in build_cv.escape_latex("CO₂")
-    assert r"\CVEntry{Example Role}" in result
-    assert r"\CVDate{2020–Present}" in result
+    assert r"\CVEntryDate{Example Role}{2020–Present}" in result
     assert r"\CVPageLayout" not in result
     assert r"\begin{minipage}" not in result
     assert "{{" not in result
 
 
-def test_single_column_template_has_no_sidebar_or_fixed_page_split():
+def test_single_column_template_keeps_entries_together():
     template = (ROOT / "templates/cv/main.tex").read_text(
         encoding="utf-8"
     )
@@ -56,9 +55,11 @@ def test_single_column_template_has_no_sidebar_or_fixed_page_split():
 
     assert "{{{CV_CONTENT}}}" in template
     assert "CVPageLayout" not in template + style
-    assert "minipage" not in template + style
+    assert r"\begin{minipage}{\linewidth}" in style
+    assert r"\newenvironment{CVBlock}" in style
+    assert "CV block exceeds one page" in style
     assert "CVSkillTable" not in style
-    assert r"\newenvironment{CVSkillList}" in style
+    assert r"\newcommand{\CVSkillItems}" in style
 
 
 def test_core_skills_reject_non_numeric_experience_values():
@@ -88,7 +89,7 @@ def test_convert_markdown_rejects_misplaced_heading():
         raise AssertionError("Expected unsupported heading to fail")
 
 
-def test_core_skills_require_an_explicit_experience_value():
+def test_core_skills_allow_omitting_experience_values():
     source = """# Name
 
 ## Core Skills
@@ -96,12 +97,8 @@ def test_core_skills_require_an_explicit_experience_value():
 - Python
 """
 
-    try:
-        build_cv._parse_markdown(source)
-    except build_cv.BuildError as error:
-        assert "Skill | Experience" in str(error)
-    else:
-        raise AssertionError("Expected a missing experience value to fail")
+    _, _, sections = build_cv._parse_markdown(source)
+    assert r"\CVSkillItems{Python}" in sections[0].content
 
 
 def test_missing_latex_package_diagnostic_names_manual_install_command(
@@ -149,19 +146,21 @@ def test_convert_synthetic_cv_source():
     result = build_cv.convert_markdown(source, template)
 
     assert r"\href{https://example.test/profile}{LinkedIn}" in result
-    assert r"\CVSkillItem{Python}{3 Jahre}" in result
+    assert r"\CVSkillItems{Python}" in result
+    assert "Jahre" not in result
     assert r"\CVSkillCategory{Data Engineering}" in result
     assert result.index("Data Engineering") < result.index("Scientific")
     assert "{{" not in result
     assert r"\CVPageLayout" not in result
 
 
-def test_skill_duration_is_rendered_inline_without_a_duration_column():
+def test_skill_categories_are_compact_without_duration_columns():
     style = (ROOT / "templates/cv/cv_style.sty").read_text(
         encoding="utf-8"
     )
 
-    assert r"\newcommand{\CVSkillItem}" in style
+    assert r"\newcommand{\CVSkillItems}" in style
+    assert r"\CVSkillItem}" not in style
     assert "EXPERIENCE" not in style
     assert r"\makebox[1.3cm]" not in style
 
@@ -172,5 +171,40 @@ def test_plain_page_numbers_are_muted_and_right_aligned():
     )
 
     assert r"\renewcommand{\ps@plain}" in style
-    assert r"\hfil{\color{CVMuted}" in style
-    assert r"\hspace{0.25cm}" in style
+    assert r"\CVFooterName\space|\space Lebenslauf\hfill Seite \thepage" in style
+    assert r"\rlap{\raisebox" in style
+
+
+def test_reference_layout_groups_entries_and_breaks_after_first_role():
+    source = """# Example
+
+*Data Engineer*
+
+## Contact
+Berlin
+
+example@example.test
+
+[GitHub](https://example.test/github)
+
+## Professional Experience
+### First role
+**2020–2022**
+
+- First bullet
+
+### Second role
+**2022–Present**
+
+- Second bullet
+"""
+    result = build_cv.convert_markdown(source, "{{CV_TITLE}}\n{{CV_CONTENT}}")
+    assert r"\CVSubtitle{Data Engineer}" in result
+    assert r"\href{https://example.test/github}{GitHub}" in result
+    assert result.count(r"\begin{CVBlock}") == 2
+    assert result.index(r"\end{CVBlock}") < result.index(r"\CVExperienceContinuation")
+    assert result.index(r"\CVExperienceContinuation") < result.index("Second role")
+    compact = build_cv.convert_markdown(
+        source, "{{CV_TITLE}}\n{{CV_CONTENT}}", page_layout=1
+    )
+    assert r"\CVExperienceContinuation" not in compact

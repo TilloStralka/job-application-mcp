@@ -16,7 +16,8 @@ def check_cv_layout(target_pages: int = 2, variant: bool = False) -> dict:
         raise ValueError("target_pages must be 1 or 2")
     diagnostics: list[str] = []
     _, pdf_path = render_cv(
-        diagnostics=diagnostics, variant_pages=target_pages if variant else None
+        diagnostics=diagnostics, variant_pages=target_pages if variant else None,
+        layout_pages=target_pages,
     )
     if pdf_path is None:
         raise RuntimeError("The PDF was not generated.")
