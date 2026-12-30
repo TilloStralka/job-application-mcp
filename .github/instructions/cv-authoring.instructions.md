@@ -69,8 +69,9 @@ New entries may simply use `- Skill`.
 - Use `## Contact` for separate contact lines, followed by `## Core Skills`
   with role-specific `###` skill categories.
 - Keep skills free of Markdown tables and nested bullets. Use one skill per
-  Markdown bullet under each category. The renderer combines the skills into
-  compact inline category paragraphs without durations or placeholder dashes.
+  Markdown bullet under each category. The renderer can place the bold category
+  title above its skills when first-page space permits. Never display durations
+  or placeholder dashes.
 - Leave professional-experience bullets intact where useful.
 - Update only `data/output/cv_output.md` for CV content. Do not edit input
   sources or generated LaTeX/PDF files manually; run
@@ -88,21 +89,31 @@ New entries may simply use `- Skill`.
   subtitle, a contact line and a separate linked GitHub, LinkedIn and ORCID
   line. Preserve Markdown link destinations.
 - Keep each employment and education entry together as a complete block.
-  Never split an entry across pages. Shorten supported wording if a block
-  exceeds a page. For the two-page layout, put the profile, skills and first
-  employment entry on page one. Start the remaining entries on page two.
+  Never split an entry across pages. Keep the profile and each skill category
+  together too. In the two-page layout start the second employment entry on
+  page two. Let the renderer place other whole blocks where space permits.
+  Shorten supported wording if a block exceeds a page.
 - Use thin section rules and a footer with the name, Lebenslauf and page
   number. Do not repeat the large name or subtitle on subsequent pages.
 
 - Prefer two pages when relevant evidence supports them. Use one page when
   content is insufficient. Offer both when requested by preparing
   `data/output/cv_output_1page.md` and `cv_output_2page.md` separately.
-- Call `check_cv_layout` with the desired `target_pages`. Use `variant=true`
-  for the separately prepared variant. Inspect only the technical report
-  during iterations to save tokens.
-- If issues remain, adjust supported wording or content grouping in the
-  relevant Markdown and repeat up to three times. Do not invent content to
-  fill pages. Stop and report unresolved issues if the limit is reached.
+- Call `fit_cv_layout` with the desired `target_pages` and at most three
+  attempts. Use `variant=true` for a separately prepared variant. Inspect
+  compact technical diagnostics during fitting. Keep the CV text unchanged
+  while testing spacing profiles.
+- Use `skill_layout="auto"` to test titles on a separate line when the
+  first-page bottom gap is at least 2.5% of the body height. Keep the best
+  technically valid layout. Inspect `selected_skill_layout` and
+  `first_page_bottom_gap_ratio` in the result. Use `stacked` or `inline`
+  only when explicitly choosing a layout.
+- If no candidate passes, review the diagnostics and shorten only supported,
+  lower-priority detail. Do not invent text or force a golden ratio to fill
+  space. Stop when the attempt budget is exhausted and report remaining issues.
+- An optional `data/input/cv_photo.jpg`, `.jpeg`, `.png`, `.pdf` or
+  `Foto.pdf` is cropped locally. Photo PDFs must contain one embedded image.
+  Preserve the original and inspect photo warnings and the final crop.
 - Visually inspect all final PDF pages for overlaps, margins, readability and
   working contact links. Technical checks cannot replace this review.
 - Summarize the important job requirements, what was shortened and why the

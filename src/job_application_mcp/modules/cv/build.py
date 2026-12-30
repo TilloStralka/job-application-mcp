@@ -13,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 
+from .photo import prepare_cv_photo
+
 
 ROOT = Path(__file__).resolve().parents[4]
 SOURCE = ROOT / "data/output/cv_output.md"
@@ -20,6 +22,7 @@ TEMPLATE = ROOT / "templates/cv/main.tex"
 STYLE = ROOT / "templates/cv/cv_style.sty"
 OUTPUT_TEX = ROOT / "data/output/cv_output.tex"
 OUTPUT_PDF = ROOT / "data/output/cv_output.pdf"
+INPUT_DIR = ROOT / "data/input"
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 _LIST_ITEM = re.compile(r"^\s*[-+*]\s+(.+?)\s*$")
@@ -205,52 +208,75 @@ def _parse_markdown(markdown: str) -> tuple[str, list[str], list[Section]]:
     return title, contact, sections
 
 
+def _contact_lines(section: Section) -> list[str]:
+    """Group contact details and Markdown links into separate header lines."""
+    lines = [
+        line.removeprefix(r"\CVContact{").removesuffix("}")
+        for line in section.content
+    ]
+    plain = [line for line in lines if r"\href{" not in line]
+    linked = [line for line in lines if r"\href{" in line]
+    return [
+        r"\CVContact{" + r" \enspace\textbullet\enspace ".join(group) + "}"
+        for group in (plain, linked) if group
+    ]
+
+
 def _render_document(contact: list[str], sections: list[Section], page_layout: int = 2) -> str:
+    """Keep each logical block intact and let LaTeX choose page breaks."""
     rendered: list[str] = list(contact)
     for section in sections:
         if section.title in {"Contact", "Kontakt"}:
-            lines = [
-                line.removeprefix(r"\CVContact{").removesuffix("}")
-                for line in section.content
-            ]
-            # Keep contact details compact while retaining clickable links.
-            plain = [line for line in lines if r"\href{" not in line]
-            linked = [line for line in lines if r"\href{" in line]
-            for group in (plain, linked):
-                if group:
-                    rendered.append(r"\CVContact{" + r" \enspace\textbullet\enspace ".join(group) + "}")
+            rendered.extend(_contact_lines(section))
             rendered.append(r"\CVContactRule")
             continue
-        else:
-            label = _SECTION_LABELS.get(section.title, section.title)
-            rendered.append(
-                r"\CVSection{" + _inline_markdown(label) + "}"
-            )
-        if section.title in {"Professional Experience", "Berufserfahrung", "Education", "Ausbildung"}:
-            block: list[str] = []
-            block_count = 0
-            for line in section.content:
-                if line.startswith((r"\CVEntry{", r"\CVEntryDate{")):
-                    if block:
-                        rendered.extend([r"\begin{CVBlock}", *block, r"\end{CVBlock}"])
-                        block = []
-                    if page_layout == 2 and block_count == 1 and section.title in {"Professional Experience", "Berufserfahrung"}:
-                        rendered.append(r"\CVExperienceContinuation")
-                    block_count += 1
-                block.append(line)
-            if block:
-                rendered.extend([r"\begin{CVBlock}", *block, r"\end{CVBlock}"])
-        else:
-            rendered.extend(section.content)
+        label = _SECTION_LABELS.get(section.title, section.title)
+        heading = r"\CVSection{" + _inline_markdown(label) + "}"
+        groups: list[list[str]] = [[heading]]
+        for line in section.content:
+            starts_group = line.startswith((
+                r"\CVEntry{", r"\CVEntryDate{", r"\CVSkillCategory{",
+            ))
+            if starts_group and len(groups[-1]) > 1:
+                groups.append([])
+            groups[-1].append(line)
+        for index, group in enumerate(groups):
+            if (page_layout == 2 and index == 1
+                    and section.title in {"Professional Experience", "Berufserfahrung"}):
+                rendered.append(r"\clearpage")
+            rendered.extend([r"\begin{CVBlock}", *group, r"\end{CVBlock}"])
     return "\n".join(rendered)
 
 
-def convert_markdown(markdown: str, template: str, *, page_layout: int = 2) -> str:
-    """Render the supported Markdown content into the reusable LaTeX template."""
+LAYOUT_PROFILES = {"balanced": "1", "compact": "0.82", "airy": "1.18"}
+
+
+def convert_markdown(
+    markdown: str, template: str, *, page_layout: int = 2,
+    layout_profile: str = "balanced", with_photo: bool = False,
+    skill_layout: str = "inline",
+) -> str:
+    """Render supported Markdown without changing its wording or chronology."""
+    if (page_layout not in (1, 2) or layout_profile not in LAYOUT_PROFILES
+            or skill_layout not in ("inline", "stacked")):
+        raise BuildError("Unsupported page layout or spacing profile.")
     title, contact, sections = _parse_markdown(markdown)
+    title_tex = _inline_markdown(title)
+    header = ""
+    if "{{CV_HEADER}}" in template:
+        if sections and sections[0].title in {"Contact", "Kontakt"}:
+            contact.extend(_contact_lines(sections.pop(0)))
+        header = (
+            r"\CVHeader{" + title_tex + "}{" + "\n".join(contact)
+            + "}{" + ("1" if with_photo else "0") + "}"
+        )
+        contact = []
     replacements = {
-        "{{CV_TITLE}}": _inline_markdown(title),
+        "{{CV_TITLE}}": title_tex,
+        "{{CV_HEADER}}": header,
         "{{CV_CONTENT}}": _render_document(contact, sections, page_layout),
+        "{{CV_SPACING}}": LAYOUT_PROFILES[layout_profile],
+        "{{CV_SKILL_STACKED}}": "1" if skill_layout == "stacked" else "0",
     }
     rendered = template
     for placeholder, content in replacements.items():
@@ -260,7 +286,8 @@ def convert_markdown(markdown: str, template: str, *, page_layout: int = 2) -> s
     return rendered
 
 
-def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) -> str:
+def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None,
+                 photo_path: Path | None = None) -> str:
     pdf_path = pdf_path or OUTPUT_PDF
     compiler_path = shutil.which(compiler)
     if compiler_path is None:
@@ -276,6 +303,8 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
         if font_dir.is_dir():
             for font in font_dir.glob("*.ttf"):
                 shutil.copy2(font, build_dir / font.name)
+        if photo_path is not None:
+            shutil.copy2(photo_path, build_dir / "cv_photo_render.jpg")
         command = [
             compiler_path,
             "-interaction=nonstopmode",
@@ -334,26 +363,44 @@ def _compile_pdf(compiler: str, tex_path: Path, pdf_path: Path | None = None) ->
         )
 
 
+def cv_paths(variant_pages: int | None = None) -> tuple[Path, Path, Path]:
+    if variant_pages not in (None, 1, 2):
+        raise BuildError("variant_pages must be 1, 2 or None.")
+    if variant_pages is None:
+        return SOURCE, OUTPUT_TEX, OUTPUT_PDF
+    stem = f"cv_output_{variant_pages}page"
+    return (SOURCE.with_name(stem + ".md"), OUTPUT_TEX.with_name(stem + ".tex"),
+            OUTPUT_PDF.with_name(stem + ".pdf"))
+
+
+def _has_symlink(path: Path) -> bool:
+    return any(part.is_symlink() for part in (path, *path.parents))
+
+
+def _safe_destination(path: Path) -> None:
+    if _has_symlink(path):
+        raise BuildError("Refusing to write a symbolic-link CV destination.")
+    if path.exists() and not path.is_file():
+        raise BuildError("CV destination is not a regular file.")
+
+
 def render_cv(
     *, compile_pdf: bool = True, compiler: str = "xelatex",
     diagnostics: list[str] | None = None, variant_pages: int | None = None,
-    layout_pages: int = 2,
+    layout_pages: int = 2, layout_profile: str = "balanced",
+    candidate_dir: Path | None = None, photo_diagnostics: list[dict] | None = None,
+    skill_layout: str = "inline",
 ) -> tuple[Path, Path | None]:
     """Render the prepared Markdown CV using the project templates."""
     try:
-        if variant_pages not in (None, 1, 2):
-            raise BuildError("variant_pages must be 1, 2 or None.")
         if layout_pages not in (1, 2):
             raise BuildError("layout_pages must be 1 or 2.")
-        source, tex_path, pdf_path = SOURCE, OUTPUT_TEX, OUTPUT_PDF
-        if variant_pages is not None:
-            stem = f"cv_output_{variant_pages}page"
-            source = SOURCE.with_name(stem + ".md")
-            tex_path = OUTPUT_TEX.with_name(stem + ".tex")
-            pdf_path = OUTPUT_PDF.with_name(stem + ".pdf")
-        if not source.is_file():
+        source, tex_path, pdf_path = cv_paths(variant_pages)
+        if candidate_dir is not None:
+            tex_path, pdf_path = candidate_dir / tex_path.name, candidate_dir / pdf_path.name
+        if _has_symlink(source) or not source.is_file():
             raise BuildError(f"CV Markdown source not found: {source}")
-        if not TEMPLATE.is_file():
+        if _has_symlink(TEMPLATE) or not TEMPLATE.is_file():
             raise BuildError(f"LaTeX template not found: {TEMPLATE}")
         try:
             markdown = source.read_text(encoding="utf-8")
@@ -361,18 +408,27 @@ def render_cv(
         except OSError as error:
             raise BuildError(f"Could not read CV source/template: {error}") from error
 
+        _safe_destination(tex_path)
+        _safe_destination(pdf_path)
+        tex_path.parent.mkdir(parents=True, exist_ok=True)
+        photo = prepare_cv_photo(INPUT_DIR, tex_path.parent)
+        if photo_diagnostics is not None:
+            photo_diagnostics.append({"status": photo.status, "warnings": list(photo.warnings)})
         try:
-            latex = convert_markdown(markdown, template, page_layout=variant_pages or layout_pages)
+            latex = convert_markdown(
+                markdown, template, page_layout=variant_pages or layout_pages,
+                layout_profile=layout_profile, with_photo=photo.path is not None,
+                skill_layout=skill_layout,
+            )
         except BuildError:
             raise
         except (UnicodeError, ValueError) as error:
             raise BuildError(f"Could not parse CV Markdown: {error}") from error
 
-        tex_path.parent.mkdir(parents=True, exist_ok=True)
         tex_path.write_text(latex, encoding="utf-8")
         if not compile_pdf:
             return tex_path, None
-        log = _compile_pdf(compiler, tex_path, pdf_path)
+        log = _compile_pdf(compiler, tex_path, pdf_path, photo_path=photo.path)
         if diagnostics is not None:
             diagnostics.append(log)
         return tex_path, pdf_path

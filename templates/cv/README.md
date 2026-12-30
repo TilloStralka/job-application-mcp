@@ -3,7 +3,7 @@
 This template converts `data/output/cv_output.md` to a reusable LaTeX
 document and, when a compiler is installed, a selectable-text PDF.
 
-The build script consumes only `data/output/cv_output.md`. For the source
+The build script consumes `data/output/cv_output.md` and an optional local photo. For the source
 hierarchy used to prepare that file, see the repository's main README:
 `cv_main.md` controls chronology, `other_input.md` supplements skills and
 self-reported experience durations, other CVs and LinkedIn provide supporting
@@ -16,10 +16,10 @@ source files.
 
 ## Prerequisites
 
-- Python 3.12 or newer; the converter uses only the Python standard library.
+- Python 3.12 or newer with the project dependencies installed.
 - XeLaTeX. Install a TeX distribution such as MacTeX or TeX Live yourself;
   the build script does not download or install software.
-- The Arial system font (included with macOS).
+- Bundled DejaVu Sans fonts under `templates/cv/fonts/`.
 
 The template uses XeLaTeX for Unicode support, including accented characters,
 en dashes and typographic punctuation. The compiler can be overridden with
@@ -28,10 +28,11 @@ compatible XeLaTeX executable under a different name.
 
 The output uses a simple single-column layout with standard page margins,
 clear section headings, compact contact details and ordinary bulleted lists.
-Skill durations appear inline after each skill; no sidebar or separate
-duration column is used. Page breaks are handled naturally by LaTeX. Skill
-selection and ordering are prepared interactively by Copilot from the job
-description; the renderer preserves the Markdown order.
+Skill categories appear without durations. The fit tool can place titles on
+separate lines when first-page space permits. Complete
+entries stay together across page breaks. The optional local photo appears
+only in the header. Use `fit_cv_layout` for bounded spacing adjustments
+and inspect the final PDF visually.
 
 ## Build
 
@@ -74,7 +75,7 @@ the template.
 - **Missing LaTeX package:** install the exact package named by the build
   error with `tlmgr install <package>`. The script does not install packages
   automatically.
-- **Font not found:** ensure Arial is installed and visible to XeLaTeX, or
+- **Font not found:** ensure the bundled fonts are present, or
   change the `\setmainfont` declaration in `cv_style.sty` to an installed
   system font.
 - **Compilation error:** inspect the compiler output shown by the script.

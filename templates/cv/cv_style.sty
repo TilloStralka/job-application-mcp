@@ -5,6 +5,7 @@
 \RequirePackage{geometry}
 \RequirePackage{xcolor}
 \RequirePackage{hyperref}
+\RequirePackage{graphicx}
 
 \geometry{
   a4paper,
@@ -40,6 +41,10 @@
 \urlstyle{same}
 \AtBeginDocument{\fontsize{8.65}{12.1}\selectfont}
 
+\newcommand{\CVSpacingScale}{1}
+\newcommand{\CVSkillStacked}{0}
+\newcommand{\CVGap}[1]{\vspace{\CVSpacingScale\dimexpr#1\relax}}
+
 \newcommand{\CVFooterName}{}
 \makeatletter
 \renewcommand{\ps@plain}{%
@@ -57,26 +62,42 @@
 \makeatother
 \pagestyle{plain}
 
+\newcommand{\CVHeader}[3]{%
+  \begin{CVBlock}%
+    \ifnum#3=1\relax
+      \begin{minipage}[t]{0.78\linewidth}\vspace{0pt}%
+        \CVName{#1}#2%
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.16\linewidth}\vspace{0pt}%
+        \includegraphics[width=\linewidth,height=3.3cm,keepaspectratio]{cv_photo_render.jpg}%
+      \end{minipage}%
+    \else
+      \CVName{#1}#2%
+    \fi
+  \end{CVBlock}%
+  \CVContactRule
+}
+
 \newcommand{\CVName}[1]{%
   \gdef\CVFooterName{#1}%
   {\color{CVAccent}\fontsize{20}{24}\selectfont\bfseries #1\par}
-  \vspace{4pt}
+  \CVGap{4pt}
 }
 \newcommand{\CVSubtitle}[1]{%
   {\color{CVMuted}\fontsize{10.2}{13}\selectfont #1\par}
-  \vspace{5pt}
+  \CVGap{5pt}
 }
 \newcommand{\CVContact}[1]{%
   {\color{CVMuted}\fontsize{8.5}{11}\selectfont #1\par}
-  \vspace{3pt}
+  \CVGap{3pt}
 }
 \newcommand{\CVContactRule}{%
-  \par\vspace{3pt}{\color{CVAccent}\hrule height 0.8pt}\vspace{9pt}
+  \par\CVGap{3pt}{\color{CVAccent}\hrule height 0.8pt}\CVGap{9pt}
 }
 \newcommand{\CVSection}[1]{%
-  \par\vspace{8pt}%
+  \par\CVGap{8pt}%
   {\color{CVAccent}\bfseries\fontsize{11.5}{14}\selectfont\MakeUppercase{#1}\par}
-  \vspace{2pt}{\color{CVRule}\hrule height 0.45pt}\vspace{5pt}
+  \CVGap{2pt}{\color{CVRule}\hrule height 0.45pt}\CVGap{5pt}
   \nopagebreak[4]
 }
 \newcommand{\CVExperienceContinuation}{%
@@ -92,12 +113,13 @@
 }{%
   \end{minipage}\end{lrbox}%
   \ifdim\dimexpr\ht\CVBlockBox+\dp\CVBlockBox\relax>\textheight
+    \typeout{CVLAYOUT_OVERSIZED_BLOCK}%
     \PackageError{cv_style}{CV block exceeds one page}{Shorten the source block.}%
   \fi
   \noindent\usebox{\CVBlockBox}\par
 }
 \newcommand{\CVEntry}[1]{%
-  \par\vspace{4pt}{\color{CVText}\bfseries\fontsize{9.2}{11.2}\selectfont #1\par}
+  \par\CVGap{4pt}{\color{CVText}\bfseries\fontsize{9.2}{11.2}\selectfont #1\par}
   \nopagebreak[4]
 }
 \newcommand{\CVEntryDate}[2]{%
@@ -108,10 +130,15 @@
   \nopagebreak[4]
 }
 \newcommand{\CVParagraph}[1]{%
-  \par\noindent #1\par\vspace{3pt}
+  \par\noindent #1\par\CVGap{3pt}
 }
 \newcommand{\CVSkillCategory}[1]{%
-  \par\vspace{2pt}\noindent{\bfseries\fontsize{8.2}{11.2}\selectfont #1: }%
+  \par\CVGap{2pt}\noindent
+  \ifnum\CVSkillStacked=1\relax
+    {\bfseries\fontsize{8.2}{11.2}\selectfont #1\par}\nopagebreak[4]%
+  \else
+    {\bfseries\fontsize{8.2}{11.2}\selectfont #1: }%
+  \fi
 }
 \newcommand{\CVSkillItems}[1]{%
   {\fontsize{8.2}{11.2}\selectfont #1\par}
@@ -121,11 +148,11 @@
   \begin{itemize}
   \fontsize{8.25}{11.2}\selectfont
   \setlength{\leftmargin}{1.2em}
-  \setlength{\itemsep}{1.4pt}
-  \setlength{\topsep}{2pt}
+  \setlength{\itemsep}{\CVSpacingScale\dimexpr1.4pt\relax}
+  \setlength{\topsep}{\CVSpacingScale\dimexpr2pt\relax}
   \setlength{\parsep}{0pt}
   \setlength{\partopsep}{0pt}
 }{%
   \end{itemize}
-  \vspace{2pt}
+  \CVGap{2pt}
 }

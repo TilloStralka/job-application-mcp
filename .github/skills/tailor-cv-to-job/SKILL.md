@@ -52,5 +52,7 @@ recommendation reports. Update the LaTeX template/style or renderer only when
 needed to preserve the required single-column CV layout. After editing, check
 that the skills reflect this job description, all claims have source evidence,
 and the CV still builds. Follow the layout verification procedure in the
-CV authoring instructions. Use `check_cv_layout` for compact technical
+CV authoring instructions. Use `fit_cv_layout` for bounded layout fitting and compact technical
 reports during iteration and visually inspect the final PDF pages.
+Use automatic skill layout selection to test separate title lines against the
+available first-page space. Inspect the selected layout in the result.

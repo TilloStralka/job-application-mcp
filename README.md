@@ -7,6 +7,8 @@ inventing a user's experience or qualifications.
 
 ## Architecture
 
+![Job application MCP workflow](docs/architecture.svg)
+
 The server exposes three modules under `src/job_application_mcp/modules/`.
 
 - `web/` imports public job URLs using HTTPX and Beautiful Soup.
@@ -26,6 +28,8 @@ LLM-based analysis or generate analysis reports.
 
 The MCP server currently provides:
 
+- `fit_cv_layout`: try up to three layout profiles and publish only a
+  technically passing PDF. The final visual review remains necessary.
 - `build_cv_pdf`: render `data/output/cv_output.md` to LaTeX and PDF using
   XeLaTeX. The CLI remains available via `scripts/build_cv.py`.
 - `check_cv_layout`: render the CV and return compact technical diagnostics.
@@ -75,24 +79,8 @@ the final CV:
   experience durations, specialisations, industry experience, certifications,
   and language information. Its plus-sign ratings are subjective and should
   not be copied into the CV. Explicit experience durations take priority.
-  Before saving the final CV, Copilot must check every selected skill for a
-  supportable duration, using this order: exact skill duration, directly
-  related skill/technology duration, then the closest reasonable broader
-  competency/category duration. A related skill need not have the same name,
-  but the source documents must support the relationship. Choose the most
-  relevant conservative value when several durations could apply, never exceed
-  its supporting source duration, and never add durations together. Do not
-  leave a dash just because the exact technology name is absent. For example,
-  SAP's 2 years may cover documented SAP BW experience; the stated 3 years in
-  Azure Databricks/cloud data analytics may cover documented related Azure,
-  Fabric, and lakehouse skills; Python's 8 years may cover documented Python
-  libraries such as pandas, NumPy, and SciPy; and the 8 years of scientific
-  and laboratory experience may cover closely related documented measurement
-  analysis and experimental techniques. Retain a shorter explicit value such
-  as the 5 years for automated XRD/TEM measurements. Use a dash only after
-  checking exact, related, and broader evidence and finding no sufficiently
-  close basis. Machine-learning skills retain their separate 3-year duration.
-  The detailed transfer rules are in the linked CV-authoring instructions.
+  Keep duration evidence in the source files. The CV's compact skill
+  categories omit years and placeholder dashes.
 - `additional_information.md` is an optional user-maintained source for
   supplementary skills and technologies, projects and achievements, CV
   content priorities, layout preferences, and other future-generation
@@ -290,30 +278,30 @@ for manual review. [Kununu terms](https://www.kununu.com/de/info/agb)
 LinkedIn recommendations can be drafted from the imported PDF and supporting
 sources with the review tools.
 
-The planned CV workflow prefers two pages when relevant content supports
-them and allows one page or both variants. The layout is single-column with
-clickable contact links, dark-blue headings and thin section rules. Skills
-appear in compact category paragraphs without durations or placeholder dashes.
-The large name appears on the first page only. The client may shorten supported content and reorder
-skill groups to fit the role. During rendering iterations, technical checks
-such as page count and overflow warnings keep token use low. A final visual
-review checks the rendered pages. The client works autonomously and reports
-its content and layout decisions at the end.
+The CV workflow prefers two pages when relevant content supports them and
+allows one page or both variants. The single-column layout uses dark-blue
+headings, thin rules, clickable contact links and a named footer. The large
+name appears on the first page only. Complete profile, skill, employment and
+education blocks stay together. In the two-page layout the second employment
+entry starts on page two.
 
-The two-page layout places the profile, skills and first employment entry on
-page one. Subsequent entries begin on page two. Employment and education entries
-are kept together as complete blocks. The footer shows the name, Lebenslauf
-and page number. Markdown contact links remain clickable in the PDF.
-The bundled DejaVu Sans fonts and their license are in `templates/cv/fonts/`.
+Call `fit_cv_layout(target_pages=2, variant=false, max_attempts=3, skill_layout="auto")` after
+preparing the Markdown. It tries bounded spacing profiles with unchanged
+content and reports page count, margins, overflows, possible collisions and
+unused space. Whitespace is an advisory signal, especially on the last page.
+With at least 2.5% free body height on page one, automatic fitting also tests
+bold skill titles above their content. The best valid layout is reported as
+`selected_skill_layout`; use `stacked` or `inline` to choose explicitly.
+If no candidate passes, existing outputs are preserved. The client can then
+review the evidence and shorten lower-priority content. Use
+`check_cv_layout` for a single render and geometry report.
 
-Call `check_cv_layout` after preparing the Markdown. The report includes
-page count, LaTeX overfull boxes and counts of words outside the template's
-content bounds. It contains no CV text or page images. These checks are
-heuristics and cannot detect all overlaps or judge readability. The client
-should adjust supported content and retry up to three times, then inspect
-the final PDF visually. For both variants, prepare each Markdown file and
-check each separately. Report unresolved issues and the reasons for content
-and grouping decisions.
+Optionally place one `cv_photo.jpg`, `cv_photo.jpeg`, `cv_photo.png`,
+`cv_photo.pdf` or `Foto.pdf` in
+`data/input/`. The local photo processor corrects orientation and crops
+around a detected face. Originals remain unchanged. Review any crop warnings
+and inspect the final PDF visually. See the [layout workflow](docs/cv-layout-workflow.md)
+for details.
 
 ## Privacy model
 

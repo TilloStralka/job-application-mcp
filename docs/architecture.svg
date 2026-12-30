@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="880" viewBox="0 0 1460 880" role="img" aria-labelledby="title desc">
+  <title id="title">Job application MCP workflow</title>
+  <desc id="desc">Local evidence and public web sources feed an external LLM. The client prepares a CV, and the PDF module renders and checks it with a bounded layout loop. An optional local photo goes directly to the renderer.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#70cbd5" />
+    </marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#f3bd75" />
+    </marker>
+  </defs>
+  <rect width="1460" height="880" fill="#101925" />
+  <text x="42" y="46" font-family="DejaVu Sans, Arial, sans-serif" fill="#91c6ff" font-size="16" font-weight="bold" letter-spacing="1">MCP WORKFLOW</text>
+  <text x="42" y="88" font-size="32" font-weight="bold" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5">Evidence to a reviewed CV</text>
+  <text x="42" y="120" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Local inputs · external content decisions · deterministic PDF rendering</text>
+  <rect x="40" y="150" width="350" height="640" rx="15" fill="#152334" stroke="#344a60" stroke-width="1.5" />
+  <rect x="445" y="150" width="365" height="640" rx="15" fill="#152334" stroke="#344a60" stroke-width="1.5" />
+  <rect x="865" y="150" width="545" height="640" rx="15" fill="#152334" stroke="#344a60" stroke-width="1.5" />
+  <text x="62" y="184" font-family="DejaVu Sans, Arial, sans-serif" fill="#91c6ff" font-size="16" font-weight="bold" letter-spacing="1">01  INPUTS &amp; MCP TOOLS</text>
+  <text x="467" y="184" font-family="DejaVu Sans, Arial, sans-serif" fill="#91c6ff" font-size="16" font-weight="bold" letter-spacing="1">02  EXTERNAL LLM</text>
+  <text x="887" y="184" font-family="DejaVu Sans, Arial, sans-serif" fill="#91c6ff" font-size="16" font-weight="bold" letter-spacing="1">03  CV / PDF MODULE</text>
+  <rect x="62" y="208" width="306" height="94" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="78" y="235" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Web module</text>
+  <text x="78" y="261" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Job URL → posting Markdown</text>
+  <text x="78" y="283" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Company → public sources</text>
+  <rect x="62" y="316" width="306" height="85" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="78" y="343" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">CV document import</text>
+  <text x="78" y="369" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Main and supplementary PDFs</text>
+  <text x="78" y="390" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">→ local Markdown</text>
+  <rect x="62" y="415" width="306" height="85" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="78" y="442" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">LinkedIn PDF import</text>
+  <text x="78" y="468" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Local profile PDF → Markdown</text>
+  <rect x="62" y="514" width="306" height="85" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="78" y="541" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Additional Markdown</text>
+  <text x="78" y="567" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Skills, evidence, preferences</text>
+  <rect x="62" y="626" width="306" height="111" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="78" y="653" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Optional local photo</text>
+  <text x="78" y="679" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">JPEG / PNG → face-aware crop</text>
+  <text x="78" y="701" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Original remains unchanged</text>
+  <text x="78" y="723" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Sent to renderer locally</text>
+  <rect x="467" y="208" width="321" height="122" rx="10" fill="#15343d" stroke="#55a9b5" stroke-width="1.5" />
+  <text x="483" y="237" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Match evidence to the job</text>
+  <text x="483" y="263" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Read sources and requirements</text>
+  <text x="483" y="285" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Prioritise supported skills</text>
+  <text x="483" y="307" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Preserve dates and facts</text>
+  <path d="M628 330 V354" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="467" y="356" width="321" height="101" rx="10" fill="#15343d" stroke="#55a9b5" stroke-width="1.5" />
+  <text x="483" y="385" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Prepare CV Markdown</text>
+  <text x="483" y="411" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Profile, skills, roles, education</text>
+  <text x="483" y="433" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Freeze text for layout fitting</text>
+  <path d="M788 407 H865" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="467" y="515" width="321" height="117" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="483" y="544" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Revisit content if needed</text>
+  <text x="483" y="570" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Review technical diagnostics</text>
+  <text x="483" y="592" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Shorten low-priority detail</text>
+  <text x="483" y="614" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Only with source evidence</text>
+  <path d="M467 574 H452 V406 H467" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="887" y="208" width="455" height="106" rx="10" fill="#15343d" stroke="#55a9b5" stroke-width="1.5" />
+  <text x="905" y="237" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Render with XeLaTeX</text>
+  <text x="905" y="263" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Keep profile, skill groups and entries together</text>
+  <text x="905" y="285" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Optional photo · contact links · named footer</text>
+  <path d="M1115 314 V335" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="887" y="337" width="455" height="101" rx="10" fill="#1b2c40" stroke="#40576e" stroke-width="1.3" />
+  <text x="905" y="366" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Measure PDF geometry</text>
+  <text x="905" y="392" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Pages · margins · overflow · collisions</text>
+  <text x="905" y="414" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Block sizes and unused space</text>
+  <path d="M1115 438 V458" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="887" y="460" width="455" height="109" rx="10" fill="#15343d" stroke="#55a9b5" stroke-width="1.5" />
+  <text x="905" y="489" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Try bounded spacing profiles</text>
+  <text x="905" y="515" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Up to three renders with unchanged text</text>
+  <text x="905" y="537" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Return diagnostics if layout cannot fit</text>
+  <path d="M1342 511 H1368 V261 H1344" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <path d="M887 521 H841 V574 H790" fill="none" stroke="#f3bd75" stroke-width="2" marker-end="url(#amber)" stroke-linejoin="round" />
+  <path d="M1115 569 V592" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="887" y="594" width="455" height="87" rx="10" fill="#193832" stroke="#62ae93" stroke-width="1.5" />
+  <text x="905" y="623" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Final visual review</text>
+  <text x="905" y="649" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Check balance, photo framing and readability</text>
+  <path d="M1115 681 V701" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <rect x="887" y="703" width="455" height="63" rx="10" fill="#193832" stroke="#62ae93" stroke-width="1.5" />
+  <text x="905" y="730" font-family="DejaVu Sans, Arial, sans-serif" fill="#e6edf5" font-size="18" font-weight="bold">Review-ready local PDF</text>
+  <text x="905" y="752" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">One or two pages</text>
+  <path d="M368 255 H418 V271 H445 M368 358 H418 M368 457 H418 M368 556 H418 V271" fill="none" stroke="#70cbd5" stroke-width="2" marker-end="url(#arrow)" stroke-linejoin="round" />
+  <path d="M215 737 V805 H1425 V261 H1344" fill="none" stroke="#f3bd75" stroke-width="2" marker-end="url(#amber)" stroke-linejoin="round" />
+  <text x="42" y="844" font-family="DejaVu Sans, Arial, sans-serif" fill="#afc0d0" font-size="15">Guardrails: preserve source files and facts · keep personal data local · limit retries · review the final pages</text>
+</svg>
