@@ -2,6 +2,8 @@
 
 import pymupdf
 import pytest
+from PIL import Image
+from io import BytesIO
 
 from job_application_mcp.modules.cv import build, tools
 from job_application_mcp.modules.cv.layout import inspect_layout
@@ -70,3 +72,19 @@ def test_variant_uses_separate_files(tmp_path, monkeypatch):
     assert tex == tmp_path / "cv_output_1page.tex"
     assert pdf is None
     assert not (tmp_path / "cv_output.tex").exists()
+
+
+def test_geometry_reports_image_overlap_and_whitespace(tmp_path):
+    path = tmp_path / "layout.pdf"
+    image = BytesIO()
+    Image.new("RGB", (40, 50), "white").save(image, format="PNG")
+    with pymupdf.open() as document:
+        page = document.new_page(width=595, height=842)
+        page.insert_text((60, 90), "Synthetic overlap")
+        page.insert_image(pymupdf.Rect(60, 75, 180, 110), stream=image.getvalue())
+        document.save(path)
+    report = inspect_layout(path, "", 1)
+    assert "text_image_overlap" in report["issues"]
+    assert "underfilled_page_1" in report["warnings"]
+    assert report["pages"][0]["bottom_gap_pt"] > 0
+    assert "Synthetic" not in str(report)

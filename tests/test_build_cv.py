@@ -175,7 +175,7 @@ def test_plain_page_numbers_are_muted_and_right_aligned():
     assert r"\rlap{\raisebox" in style
 
 
-def test_reference_layout_groups_entries_and_breaks_after_first_role():
+def test_reference_layout_groups_entries_without_forced_breaks():
     source = """# Example
 
 *Data Engineer*
@@ -202,8 +202,8 @@ example@example.test
     assert r"\CVSubtitle{Data Engineer}" in result
     assert r"\href{https://example.test/github}{GitHub}" in result
     assert result.count(r"\begin{CVBlock}") == 2
-    assert result.index(r"\end{CVBlock}") < result.index(r"\CVExperienceContinuation")
-    assert result.index(r"\CVExperienceContinuation") < result.index("Second role")
+    assert r"\CVExperienceContinuation" not in result
+    assert result.index(r"\end{CVBlock}") < result.index("Second role")
     compact = build_cv.convert_markdown(
         source, "{{CV_TITLE}}\n{{CV_CONTENT}}", page_layout=1
     )

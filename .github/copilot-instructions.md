@@ -43,9 +43,15 @@ remain grounded in information the user actually provided.
 - Treat source files as a complete knowledge base, not a checklist: include
   only skills explicitly requested, closely related, or useful supporting
   evidence for the target role; omit unrelated or marginal items.
-- Render the CV as a simple single-column document. Use compact inline skill
-  categories without durations or placeholder dashes. Keep the name large
+- Render the CV as a simple single-column document. Let `fit_cv_layout` test
+  skill titles on separate lines when first-page space permits. Omit durations
+  and placeholder dashes. Keep the name large
   on the first page only and separate sections with thin rules.
+- Use `fit_cv_layout` for up to three technical layout attempts with unchanged
+  text. Keep profile, skill groups, roles and education entries together.
+  Inspect the final PDF visually, including any optional local photo.
+- Keep original photos and source documents unchanged. Review diagnostics
+  before shortening supported content. Never add filler to reach a ratio.
 - The Python PDF builder only renders `data/output/cv_output.md`; it does not
   perform semantic matching or decide which skills to include.
 
